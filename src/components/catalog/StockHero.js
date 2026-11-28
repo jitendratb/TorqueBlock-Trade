@@ -8,7 +8,7 @@ import TradeHighlights from "./TradeHighlights";
 import { TradeProofCard, TradeProofPill } from "./TradeProof";
 
 // Home hero — same structure as the website hero (copy + proof card on top, search + trust bar below), trade content.
-export default function StockHero({ heroImages = [], companyName = "Torque Block", brands = [], searchIndex = [], titleAs: Title = "h1" }) {
+export default function StockHero({ heroImages = [], companyName = "Torque Block", brands = [], searchIndex = [], dealerCount = null, titleAs: Title = "h1" }) {
     const brandExamples = brands.map((b) => b?.name).filter(Boolean);
 
     return (
@@ -41,11 +41,11 @@ export default function StockHero({ heroImages = [], companyName = "Torque Block
                         Find the right tyres, check availability and place orders online.
                     </p>
 
-                    <TradeProofPill className="xl:hidden" />
+                    <TradeProofPill count={dealerCount} className="xl:hidden" />
                 </div>
 
                 <div className="hidden items-end justify-end pb-2 xl:flex">
-                    <TradeProofCard />
+                    <TradeProofCard count={dealerCount} />
                 </div>
             </div>
 
@@ -63,7 +63,7 @@ export default function StockHero({ heroImages = [], companyName = "Torque Block
             </div>
 
             <a
-                href="#stock"
+                href="stock"
                 aria-label="Scroll down to live stock"
                 className="hero-scroll-cue absolute bottom-1 left-1/2 z-10 hidden -translate-x-1/2 p-1 text-white/60 transition-colors hover:text-orange-500 md:block"
             >

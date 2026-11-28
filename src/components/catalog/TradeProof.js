@@ -9,7 +9,6 @@ const AVATAR_SIZES = {
 };
 
 const GLASS = "relative isolate overflow-hidden border border-white/15 bg-white/10 backdrop-blur-xl";
-const SUBLINE = TRADE_PROOF.subline.charAt(0).toLowerCase() + TRADE_PROOF.subline.slice(1);
 
 function AvatarStack({ size = "md" }) {
     const { stack, item } = AVATAR_SIZES[size];
@@ -24,8 +23,11 @@ function AvatarStack({ size = "md" }) {
     );
 }
 
-function ProofCount({ className }) {
-    const count = TRADE_PROOF.dealers || "";
+// Live approved-account count when the API returns one, else the fixed figure from constants
+const toCountLabel = (count) => (count ? `${count.toLocaleString("en-IN")}+` : TRADE_PROOF.dealers || "");
+
+function ProofCount({ count: value, className }) {
+    const count = toCountLabel(value);
     const plus = count.endsWith("+");
     return (
         <span className={clsx("font-black leading-none tracking-tight text-white", className)}>
@@ -35,47 +37,54 @@ function ProofCount({ className }) {
     );
 }
 
-function ProofHeadline({ countClassName, className }) {
+function ProofHeadline({ count, countClassName, className }) {
     return (
-        <p className="flex min-w-0 items-baseline gap-1.5 whitespace-nowrap sm:gap-2">
-            <ProofCount className={countClassName} />
-            <span className={clsx("font-bold uppercase", className)}>{TRADE_PROOF.headline}</span>
+        <p className="flex min-w-0 items-baseline gap-1 whitespace-nowrap sm:gap-2">
+            <span className={clsx("font-bold uppercase", className)}>{TRADE_PROOF.headlineLead}</span>
+            <ProofCount count={count} className={countClassName} />
+            <span className={clsx("font-bold uppercase", className)}>{TRADE_PROOF.headlineTail}</span>
         </p>
     );
 }
 
-function AudienceLine({ withSubline = false, className }) {
+function AudienceLine({ className }) {
     return (
         <p className={clsx("flex min-w-0 items-center gap-1.5 text-xs font-medium", className)}>
             <FiCheckCircle aria-hidden="true" className="shrink-0 text-emerald-400" />
-            <span className="truncate">
-                {TRADE_PROOF.audience}
-                {withSubline && ` ${SUBLINE}`}
-            </span>
+            <span className="truncate">{TRADE_PROOF.audience}</span>
         </p>
     );
 }
 
 // Desktop glass card (bottom-right of the hero) — the trade version of the website's rating card.
-export function TradeProofCard({ className }) {
+export function TradeProofCard({ count, className }) {
     return (
-        <div className={clsx(GLASS, "flex w-fit items-center gap-3.5 rounded-2xl px-4 py-3 shadow-2xl shadow-black/30", className)}>
+        <div className={clsx(GLASS, "flex w-fit items-center gap-5 rounded-2xl px-5 py-4 shadow-2xl shadow-black/30", className)}>
             <span aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-0 block h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
-            <AvatarStack />
             <div className="leading-tight">
-                <ProofHeadline countClassName="text-xl" className="text-[11px] tracking-[0.12em] text-white/75" />
-                <AudienceLine withSubline className="mt-1 text-white/70" />
+                <p className="flex items-baseline gap-1.5 whitespace-nowrap text-lg font-black uppercase tracking-tight text-white">
+                    {TRADE_PROOF.headlineLead}
+                    <ProofCount count={count} />
+                </p>
+                <p className="mt-1 whitespace-nowrap text-[11px] font-bold uppercase tracking-[0.12em] text-white/60">
+                    {TRADE_PROOF.headlineTail} {TRADE_PROOF.subline}
+                </p>
+            </div>
+            <span aria-hidden="true" className="h-11 w-px shrink-0 bg-white/20" />
+            <div className="leading-tight">
+                <AvatarStack />
+                <AudienceLine className="mt-2 text-white/75" />
             </div>
         </div>
     );
 }
 
 // Slim single-row version for phones/tablets; the hero kicker already names the audience on phones.
-export function TradeProofPill({ className }) {
+export function TradeProofPill({ count, className }) {
     return (
         <div className={clsx(GLASS, "flex w-fit max-w-full items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3.5 shadow-lg shadow-black/30 sm:gap-2.5 sm:pr-4", className)}>
             <AvatarStack size="responsive" />
-            <ProofHeadline countClassName="text-sm sm:text-base" className="text-[10px] tracking-[0.08em] text-white/80 sm:text-[11px]" />
+            <ProofHeadline count={count} countClassName="text-sm sm:text-base" className="text-[10px] tracking-[0.08em] text-white/80 sm:text-[11px]" />
             <span aria-hidden="true" className="hidden h-4 w-px shrink-0 bg-white/20 sm:block" />
             <AudienceLine className="hidden text-white/75 sm:flex" />
         </div>

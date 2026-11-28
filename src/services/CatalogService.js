@@ -64,7 +64,22 @@ class CatalogService {
         }
     });
 
-    static fetchTradePrices = async () => (await api.get("/trade/prices")).data;
+    // Approved dealer account count for the home hero; null when unavailable so the card keeps its fallback figure.
+    static getDealerCount = cache(async () => {
+        try {
+            const body = await api.get("/trade/stats", {
+                adapter: "fetch",
+                fetchOptions: { next: { revalidate: 600 } },
+                silent: true,
+            });
+            const count = Number(body?.data?.dealerAccounts);
+            return Number.isFinite(count) && count > 0 ? count : null;
+        } catch {
+            return null;
+        }
+    });
+
+    static fetchTradePrices =async () => (await api.get("/trade/prices")).data;
 
     // Family details for a tyre page, cached in the browser and de-duplicated while in flight.
     static fetchProductFamily(identifier) {
@@ -106,5 +121,5 @@ class CatalogService {
 }
 
 export default CatalogService;
-export const { getStock, fetchTradePrices, suggestCatalog, searchCatalog } = CatalogService;
+export const { getStock, getDealerCount, fetchTradePrices, suggestCatalog, searchCatalog } = CatalogService;
 export const fetchProductFamily = (identifier) => CatalogService.fetchProductFamily(identifier);
