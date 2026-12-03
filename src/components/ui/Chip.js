@@ -17,17 +17,16 @@ export default function Chip({ active, removable = false, className, children, .
             <button
                 type="button"
                 className={clsx(
-                    "inline-flex shrink-0 items-center gap-1 rounded-full border border-orange-500/40 bg-black/30 px-2.5 py-1 text-xs font-bold text-white transition-colors hover:border-orange-500",
+                    "inline-flex shrink-0 items-center gap-1.5 rounded-full border border-orange-500/50 bg-orange-500/10 py-1.5 pl-3.5 pr-2.5 text-xs font-bold text-white transition-colors hover:border-orange-500 hover:bg-orange-500/20",
                     className
                 )}
                 {...props}
             >
-                {children}
-                <FiX aria-hidden="true" className="text-orange-400" />
+                <span className="max-w-[12rem] truncate">{children}</span>
+                <FiX aria-hidden="true" className="text-sm text-orange-400" />
             </button>
         );
     }
-
     return (
         <button
             type="button"

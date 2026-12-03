@@ -1,8 +1,7 @@
 "use client";
 
 import { Suspense, useDeferredValue, useEffect, useMemo, useState } from "react";
-import { FiSearch, FiX } from "react-icons/fi";
-import { Button, Chip, EmptyState, ErrorState, Pagination } from "@/components/ui";
+import { Chip, EmptyState, ErrorState, Pagination } from "@/components/ui";
 import { useStockFilters } from "@/hooks/useStockFilters";
 import { EMPTY_FILTERS, filterProducts, scrollToStock } from "@/lib/catalog.utils";
 import { searchCatalog } from "@/services/CatalogService";
@@ -20,31 +19,31 @@ const toMatchedIds = (res) => {
     return items.length ? new Set(items.map((item) => String(item.id))) : null;
 };
 
-function ActiveFilters({ filters, productCount, sizeCount, onRemove, onClear }) {
+function ActiveFilters({ filters, count, onRemove, onClear }) {
     const active = [
-        filters.query && { key: "query", label: `"${filters.query}"` },
+        filters.query && { key: "query", label: filters.query },
         filters.brand && { key: "brand", label: filters.brand },
         filters.category && { key: "category", label: filters.category },
     ].filter(Boolean);
     if (!active.length) return null;
 
     return (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-orange-500/30 bg-orange-500/10 px-4 py-3 backdrop-blur-md">
-            <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-zinc-300">
-                <FiSearch className="text-orange-400 shrink-0" />
-                <span>Showing</span>
-                {active.map(({ key, label }) => (
-                    <Chip key={key} removable onClick={() => onRemove(key)} aria-label={`Remove filter ${label}`}>
-                        {label}
-                    </Chip>
-                ))}
-                <span className="text-xs text-orange-400 font-semibold">
-                    ({productCount} products, {sizeCount} sizes)
-                </span>
-            </div>
-            <Button variant="subtle" size="sm" uppercase={false} onClick={onClear} icon={<FiX className="text-sm text-orange-400" />}>
+        <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-3">
+            <span className="mr-1 text-sm text-zinc-400">
+                <span className="font-bold text-white">{count}</span> {count === 1 ? "tyre" : "tyres"} for
+            </span>
+            {active.map(({ key, label }) => (
+                <Chip key={key} removable onClick={() => onRemove(key)} aria-label={`Remove filter ${label}`}>
+                    {label}
+                </Chip>
+            ))}
+            <button
+                type="button"
+                onClick={onClear}
+                className="ml-auto text-xs font-bold text-zinc-400 underline-offset-4 transition-colors hover:text-orange-400 hover:underline"
+            >
                 Clear all
-            </Button>
+            </button>
         </div>
     );
 }
@@ -74,7 +73,6 @@ function StockListContent({ stock }) {
         () => filterProducts(stock.products || [], deferredFilters, matchedIds),
         [stock.products, deferredFilters, matchedIds]
     );
-    const sizeCount = useMemo(() => filtered.reduce((n, p) => n + p.sizes.length, 0), [filtered]);
 
     const filterKey = `${filters.query}|${filters.brand}|${filters.category}`;
     const [paging, setPaging] = useState({ filterKey, page: 1 });
@@ -109,8 +107,7 @@ function StockListContent({ stock }) {
         <div className="space-y-6">
             <ActiveFilters
                 filters={filters}
-                productCount={filtered.length}
-                sizeCount={sizeCount}
+                count={filtered.length}
                 onRemove={(key) => setFilters({ [key]: "" })}
                 onClear={() => setFilters(EMPTY_FILTERS)}
             />

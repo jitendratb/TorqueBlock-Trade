@@ -12,9 +12,9 @@ export default function StockHero({ heroImages = [], companyName = "Torque Block
     const brandExamples = brands.map((b) => b?.name).filter(Boolean);
 
     return (
-        <section aria-label="Trade portal hero" className="relative flex min-h-[calc(100svh-4rem-env(safe-area-inset-bottom))] md:min-h-svh flex-col overflow-hidden bg-[#0B0F19] pt-20 sm:pt-24 lg:pt-28">
+        <section aria-label="Trade portal hero" className="relative z-30 flex min-h-[calc(100svh-4rem-env(safe-area-inset-bottom))] md:min-h-svh flex-col bg-[#0B0F19] pt-20 sm:pt-24 lg:pt-28">
             {/* Pinned to one screen height so the photo keeps its framing however tall the hero content grows */}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-svh">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-svh max-h-full overflow-hidden">
                 <HeroSlides images={heroImages} alt={`Premium motorcycle tyres for trade dealers | ${companyName}`} />
                 <span className="hero-scrim absolute inset-0" />
                 <span className="hero-vignette absolute inset-0" />

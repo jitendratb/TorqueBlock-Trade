@@ -99,17 +99,56 @@ export function findSearchTarget(index, query) {
 const SIZE_QUERY = /\d{2,3}\s*\/\s*\d{1,3}|\d\.\d{2}\s*[-\s]\s*\d{2}/;
 export const isSizeQuery = (query) => SIZE_QUERY.test(String(query || ""));
 
-const sizeKey = (text) => String(text || "").toLowerCase().replace(/[\s\-zrb]/g, "");
+// The size part of a query plus the other words: "ceat 120/70 zr17 rear" -> "120/70 zr17" + ["ceat", "rear"].
+// A lone "190" or "190/" counts as a size being typed, matched from the start like the website autocomplete.
+const SIZE_PART = /(\d{2,3}\s*\/\s*\d{0,3}|\d\.\d{2})(?:\s*[-\s]?\s*z?r?b?\s*\d{0,2})?/i;
+function splitSizeQuery(query) {
+    const text = String(query || "").trim();
+    const lone = /^\d{2,3}$/.test(text);
+    const match = lone ? null : text.match(SIZE_PART);
+    if (!lone && !match) return null;
+    const size = lone ? text : match[0];
+    const words = (lone ? "" : text.replace(size, " ")).toLowerCase().split(/\s+/).filter(Boolean);
+    return { size, words, prefix: lone || !isSizeQuery(size) };
+}
+
+const LOOSE_CHAR = /[\s-]/;
+
+// First candidate that continues what was typed, ignoring case, spaces and dashes ("100/80 1" -> "100/80-12").
+export function inlineCompletion(typed, candidates) {
+    if (!typed.trim()) return null;
+    for (const candidate of candidates) {
+        if (!candidate) continue;
+        let i = 0;
+        let j = 0;
+        while (j < typed.length && i < candidate.length) {
+            if (candidate[i].toLowerCase() === typed[j].toLowerCase()) {
+                i += 1;
+                j += 1;
+            } else if (LOOSE_CHAR.test(candidate[i])) i += 1;
+            else if (LOOSE_CHAR.test(typed[j])) j += 1;
+            else break;
+        }
+        if (j === typed.length && i < candidate.length) return { text: candidate, rest: candidate.slice(i) };
+    }
+    return null;
+}
+
+export const sizeKey = (text) => String(text || "").toLowerCase().replace(/[\s\-zrb]/g, "");
 
 export function sizeMatches(index, query, limit = 60) {
-    if (!isSizeQuery(query)) return [];
-    const typed = sizeKey(query);
+    const parsed = splitSizeQuery(query);
+    if (!parsed) return [];
+    const typed = sizeKey(parsed.size);
+    const fits = (key) => (parsed.prefix ? key.startsWith(typed) : key.includes(typed));
     return index
         .flatMap((p) => {
             const brand = p.brand?.name || "";
             const name = brand && !p.name.toLowerCase().startsWith(brand.toLowerCase()) ? `${brand} ${p.name}` : p.name;
+            const productText = `${name} ${p.category?.name || ""}`.toLowerCase();
             return p.sizes
-                .filter((s) => sizeKey(s.size).includes(typed))
+                .filter((s) => fits(sizeKey(s.size)))
+                .filter((s) => parsed.words.every((w) => `${productText} ${s.position || ""} ${s.spec || ""}`.toLowerCase().includes(w)))
                 .map((s) => ({
                     id: s.id,
                     name,
@@ -127,9 +166,7 @@ export function sizeMatches(index, query, limit = 60) {
 export function localSuggestions(index, query, limit = 8) {
     const matches = filterProducts(index, { ...EMPTY_FILTERS, query });
     const products = matches.slice(0, 4).map((p) => ({ type: "product", id: p.id, text: p.name, query: p.name, path: tyreHref(p) }));
-    const sizes = /\d/.test(query)
-        ? matches.flatMap((p) => p.sizes.map((s) => ({ type: "size", id: s.id, text: `${p.name} ${s.size}`, query: s.size, path: tyreHref(p, s) })))
-        : [];
+    const sizes = /\d/.test(query) ? matches.flatMap((p) => p.sizes.map((s) => ({ type: "size", id: s.id, text: `${p.name} ${s.size}`, query: s.size, path: tyreHref(p, s) }))) : [];
     return [...products, ...sizes].slice(0, limit);
 }
 
@@ -157,9 +194,7 @@ export function parseTyreSize(rawSize = "", spec = "", sizeObj = null) {
         const bWidth = sizeObj.width ? `${sizeObj.width} mm` : "";
         const bAspect = sizeObj.aspectRatio ? `${sizeObj.aspectRatio}%` : "";
         const bRim = sizeObj.rimDiameter ? `${sizeObj.rimDiameter}"` : (sizeObj.rimSize ? `${sizeObj.rimSize}"` : "");
-        const bTube = Array.isArray(sizeObj.tubeType) && sizeObj.tubeType.length > 0
-            ? sizeObj.tubeType.join(" / ")
-            : (sizeObj.tubeType || "");
+        const bTube = Array.isArray(sizeObj.tubeType) && sizeObj.tubeType.length > 0 ? sizeObj.tubeType.join(" / ") : (sizeObj.tubeType || "");
         const bLoadSpeed = [sizeObj.loadIndex, sizeObj.speedIndex].filter(Boolean).join("");
 
         if (bWidth || bAspect || bRim) {

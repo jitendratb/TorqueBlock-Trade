@@ -25,6 +25,7 @@ export { default as Checkbox } from "./Checkbox";
 export { Field, FormError } from "./Form";
 export { default as FormActions } from "./FormActions";
 export { default as FormFields } from "./FormFields";
+export { default as GhostInput } from "./GhostInput";
 export { default as Input } from "./Input";
 export { default as QuantityInput } from "./QuantityInput";
 export { default as Select } from "./Select";
