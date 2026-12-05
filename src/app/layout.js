@@ -4,6 +4,7 @@ import { OrderDrawer } from "@/components/orders";
 import { Footer, Header, MobileTabBar } from "@/components/site";
 import { Toast } from "@/components/ui";
 import { getSettings } from "@/constants/site";
+import { toSearchIndex } from "@/lib/catalog.utils";
 import { getStock } from "@/services/CatalogService";
 import AppProviders from "./AppProviders";
 import "./globals.css";
@@ -58,7 +59,7 @@ export default async function RootLayout({ children }) {
                     strategy="lazyOnload"
                 />
                 <AppProviders settings={settings}>
-                    <Header />
+                    <Header searchIndex={toSearchIndex(stock.products)} brands={stock.brands} />
                     <div className="flex-1">{children}</div>
                     <Footer settings={settings} brands={stock.brands} />
                     <MobileTabBar />

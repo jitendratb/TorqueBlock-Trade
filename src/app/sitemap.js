@@ -15,6 +15,7 @@ export default async function sitemap() {
 
     const staticRoutes = [
         entry("", "daily", 1.0, now),
+        entry("/tyres", "daily", 0.9, now),
         entry("/search", "daily", 0.8, now),
         entry("/register", "monthly", 0.7, now),
         ...POLICIES.map((policy) => entry(policy.href, "monthly", 0.6, now)),

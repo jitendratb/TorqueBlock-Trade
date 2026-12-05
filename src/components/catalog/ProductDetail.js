@@ -137,20 +137,25 @@ export default function ProductDetail({ product, size = null }) {
     return (
         <div className="space-y-3.5 sm:space-y-4 max-w-7xl mx-auto">
             <div className="space-y-1.5 sm:space-y-2">
-                <div className="flex items-center justify-between gap-3 py-1 min-h-[32px]">
+                <div className="py-1 min-h-[32px] flex items-center">
                     <Breadcrumbs
                         variant="subtle"
                         className="min-w-0 flex-1"
-                        items={[
-                            { label: "Home", href: "/" },
-                            { label: "Tyres", href: "/#stock" },
-                            { label: size ? `${product.name} (${size.size})` : product.name },
-                        ]}
+                        items={
+                            size
+                                ? [
+                                      { label: "Home", href: "/" },
+                                      { label: "Tyres", href: "/tyres" },
+                                      ...(modelHref ? [{ label: product.name, href: modelHref }] : []),
+                                      { label: modelHref ? size.size : `${product.name} (${size.size})` },
+                                  ]
+                                : [
+                                      { label: "Home", href: "/" },
+                                      { label: "Tyres", href: "/tyres" },
+                                      { label: product.name },
+                                  ]
+                        }
                     />
-
-                    <div className="flex shrink-0 items-center">
-                        <ShareButtons path={path} title={title} text={`${title} – Trade stock & wholesale pricing on Torque Block`} size="sm" menu />
-                    </div>
                 </div>
 
                 <section className="w-full relative">
@@ -220,13 +225,18 @@ export default function ProductDetail({ product, size = null }) {
                         </div>
 
                         <div className="flex flex-col gap-2.5 sm:gap-3">
-                            <div className="flex min-w-0 items-center gap-2 pt-0.5">
-                                <span className="flex shrink-0 items-center gap-1.5">
-                                    <HiSparkles className="text-orange-400 drop-shadow-[0_0_8px_rgba(249,115,22,0.8)] text-xs shrink-0" />
-                                    <span className="text-[10px] lg:text-xs font-black uppercase tracking-[0.25em] text-orange-400">{product.brand?.name} </span>
-                                </span>
-                                <span className="h-3 w-px shrink-0 bg-white/25" aria-hidden="true" />
-                                <span className="truncate text-[10px] lg:text-xs font-bold uppercase tracking-[0.2em] text-zinc-300">{product.category?.name || "SUPER SPORT"} </span>
+                            <div className="flex items-center justify-between gap-3 pt-0.5">
+                                <div className="flex min-w-0 items-center gap-2">
+                                    <span className="flex shrink-0 items-center gap-1.5">
+                                        <HiSparkles className="text-orange-400 drop-shadow-[0_0_8px_rgba(249,115,22,0.8)] text-xs shrink-0" />
+                                        <span className="text-[10px] lg:text-xs font-black uppercase tracking-[0.25em] text-orange-400">{product.brand?.name}</span>
+                                    </span>
+                                    <span className="h-3 w-px shrink-0 bg-white/25" aria-hidden="true" />
+                                    <span className="truncate text-[10px] lg:text-xs font-bold uppercase tracking-[0.2em] text-zinc-300">{product.category?.name || "SUPER SPORT"}</span>
+                                </div>
+                                <div className="shrink-0">
+                                    <ShareButtons path={path} title={title} text={`${title} – Trade stock & wholesale pricing on Torque Block`} size="sm" menu />
+                                </div>
                             </div>
 
                             <div>

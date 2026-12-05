@@ -1,4 +1,6 @@
 export { default as BrandChips } from "./BrandChips";
+export { default as CategoryTyreCard } from "./CategoryTyreCard";
+export { default as HeaderSearch } from "./HeaderSearch";
 export { default as HeroSearch } from "./HeroSearch";
 export { default as ProductCard } from "./ProductCard";
 export { default as ProductDetail } from "./ProductDetail";
@@ -10,4 +12,5 @@ export { default as StockRow } from "./StockRow";
 export { default as StockTable } from "./StockTable";
 export { default as TradePrice } from "./TradePrice";
 export { default as TradeHighlights } from "./TradeHighlights";
+export { default as TyresByCategory } from "./TyresByCategory";
 export { TradeProofCard, TradeProofPill } from "./TradeProof";

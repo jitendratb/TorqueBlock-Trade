@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import clsx from "clsx";
 
-const SLIDE_MS = 6000;
+const SLIDE_MS = 10000;
 
 // Landscape photo on wide screens, portrait photo on tall ones, each picking the right resolution for the device.
 function HeroPicture({ slide, alt, eager, visible }) {

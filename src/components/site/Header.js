@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { FaWhatsapp } from "react-icons/fa";
-import { FiCreditCard, FiFileText, FiHome, FiLogOut, FiPackage, FiSearch, FiTruck, FiUser } from "react-icons/fi";
+import { FiCreditCard, FiFileText, FiHome, FiLayers, FiLogOut, FiPackage, FiSearch, FiTruck, FiUser } from "react-icons/fi";
 import { IoMdMenu } from "react-icons/io";
 import { IoCartOutline } from "react-icons/io5";
 import clsx from "clsx";
+import HeaderSearch from "@/components/catalog/HeaderSearch";
 import { Button, Drawer, ListButton } from "@/components/ui";
 import { CartCountBadge } from "@/components/orders/CartTitle";
 import BrandLockup from "./BrandLockup";
@@ -24,6 +25,7 @@ const PORTAL_NAV = [
 ];
 
 const TRADE_SERVICES = [
+    { title: "Tyres by Category", path: "/tyres", Icon: FiLayers },
     { title: "Live Stock & Inventory", path: "/search", Icon: FiPackage },
     { title: "Tyre Size & Fitment Search", path: "/search", Icon: FiSearch },
     { title: "Trade Credit & Invoicing", path: "/account", requireAuth: true, Icon: FiCreditCard },
@@ -41,7 +43,7 @@ function SectionLabel({ children }) {
     );
 }
 
-export default function Header() {
+export default function Header({ searchIndex = [], brands = [] }) {
     const pathname = usePathname();
     const router = useRouter();
     const settings = useSettings();
@@ -53,6 +55,11 @@ export default function Header() {
     const openLogin = useUiStore((s) => s.openLogin);
     const setOrderListOpen = useUiStore((s) => s.setOrderListOpen);
     const [scrolled, setScrolled] = useState(false);
+
+    const brandExamples = brands.map((b) => (typeof b === "string" ? b : b?.name)).filter(Boolean);
+    // Same behaviour as www.torqueblock.com: hidden at the top of Home (where HeroSearch lives),
+    // smoothly revealed on scroll and always visible on every inner page.
+    const showSearch = pathname !== "/" || scrolled;
 
     useEffect(() => {
         setMenuOpen(false);
@@ -84,12 +91,24 @@ export default function Header() {
             >
                 <nav
                     data-scrolled={scrolled}
-                    className={`pointer-events-auto mx-auto flex w-full max-w-7xl items-center justify-between gap-2 md:gap-4 rounded-2xl border p-4 text-white transition-all duration-300 ease-in-out ${scrolled
+                    className={`pointer-events-auto mx-auto flex w-full max-w-7xl items-center justify-between gap-2 md:gap-4 rounded-2xl border p-3.5 sm:p-4 text-white transition-all duration-300 ease-in-out ${scrolled
                         ? "border-white/30 bg-white/20 backdrop-blur-sm shadow-[0_8px_30px_rgb(0,0,0,0.04)]" : "border-transparent"}`}
                 >
                     <BrandLockup name={settings.companyName} priority />
 
-                    <div className="flex shrink-0 items-center justify-end gap-2 md:gap-4">
+                    <div className="flex min-w-0 flex-1 items-center justify-end gap-2 md:gap-3 lg:gap-4">
+                        <div
+                            aria-hidden={!showSearch}
+                            className={clsx(
+                                "min-w-0 flex-1 transition-all duration-500 ease-in-out",
+                                showSearch
+                                    ? "max-w-[500px] lg:max-w-sm xl:max-w-md translate-x-0 opacity-100 visible"
+                                    : "max-w-0 translate-x-4 opacity-0 invisible pointer-events-none overflow-hidden"
+                            )}
+                        >
+                            <HeaderSearch searchIndex={searchIndex} examples={brandExamples} enableShortcut={showSearch} />
+                        </div>
+
                         {!token && (
                             <>
                                 <Button
@@ -98,9 +117,10 @@ export default function Header() {
                                     uppercase={false}
                                     onClick={() => openLogin()}
                                     icon={<FiUser className="text-zinc-300" />}
-                                    className="hidden md:inline-flex"
+                                    className="hidden md:inline-flex shrink-0 md:px-3 lg:px-4"
                                 >
-                                    Business Login
+                                    <span className="hidden lg:inline">Business Login</span>
+                                    <span className="lg:hidden">Login</span>
                                 </Button>
                                 <Button
                                     href="/register"
@@ -108,10 +128,10 @@ export default function Header() {
                                     size="md"
                                     uppercase={false}
                                     icon={<FiFileText />}
-                                    className="hidden md:inline-flex"
+                                    className="hidden md:inline-flex shrink-0 md:px-3 lg:px-4"
                                 >
-                                    <span className="hidden lg:inline">Register Your Business</span>
-                                    <span className="lg:hidden">Register</span>
+                                    <span className="hidden xl:inline">Register Your Business</span>
+                                    <span className="xl:hidden">Register</span>
                                 </Button>
                             </>
                         )}
@@ -123,7 +143,7 @@ export default function Header() {
                             aria-label="Open cart"
                             onClick={() => setOrderListOpen(true)}
                             icon={<IoCartOutline className="text-xl" />}
-                            className="relative hidden md:inline-flex px-4"
+                            className="relative hidden md:inline-flex shrink-0 px-3.5 lg:px-4"
                             badge={
                                 units > 0 ? (
                                     <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-orange-500 text-[10px] font-bold text-white shadow-lg">
@@ -143,7 +163,7 @@ export default function Header() {
                             aria-expanded={menuOpen}
                             onClick={() => setMenuOpen(true)}
                             icon={<IoMdMenu className="text-2xl" />}
-                            className="!w-10"
+                            className="!w-10 shrink-0"
                         />
                     </div>
                 </nav>

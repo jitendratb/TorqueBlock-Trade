@@ -10,9 +10,7 @@ const LAYOUTS = {
 export default function TradePrice({ price, layout = "stack", className }) {
     if (!price) {
         return (
-            <p className={clsx("text-xs font-semibold text-zinc-500 whitespace-nowrap", className)} title="No trade price set yet">
-                On request
-            </p>
+            <p className={clsx("text-xs font-semibold text-zinc-500 whitespace-nowrap", className)} title="No trade price set yet"> On request </p>
         );
     }
 
