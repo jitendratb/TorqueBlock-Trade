@@ -1,92 +1,91 @@
 import clsx from "clsx";
-import { FiCheckCircle } from "react-icons/fi";
-import { TRADE_AUDIENCE, TRADE_PROOF } from "@/constants/trust";
+import { FaStar } from "react-icons/fa";
+import { FcGoogle } from "react-icons/fc";
+import { TRADE_PROOF } from "@/constants/trust";
 
-const AVATAR_SIZES = {
-    sm: { stack: "-space-x-1.5", item: "h-5 w-5 border text-[9px]" },
-    md: { stack: "-space-x-2.5", item: "h-8 w-8 border-2 text-sm" },
-    responsive: { stack: "-space-x-1.5 sm:-space-x-2.5", item: "h-5 w-5 border text-[9px] sm:h-8 sm:w-8 sm:border-2 sm:text-sm" },
-};
+const formatCount = (count) => count.toLocaleString("en-IN");
 
 const GLASS = "relative isolate overflow-hidden border border-white/15 bg-white/10 backdrop-blur-xl";
 
-function AvatarStack({ size = "md" }) {
-    const { stack, item } = AVATAR_SIZES[size];
-    return (
-        <span aria-hidden="true" className={clsx("flex shrink-0", stack)}>
-            {TRADE_AUDIENCE.map(({ Icon, label, tint }) => (
-                <span key={label} className={clsx("grid place-items-center rounded-full border-[#F1F5F9] bg-gradient-to-br text-white", tint, item)}>
-                    <Icon />
-                </span>
-            ))}
-        </span>
-    );
+function ProofCount({ className }) {
+    return <span className={clsx("font-black leading-none tracking-tight text-white", className)}>{TRADE_PROOF.dealers}</span>;
 }
 
-// Live approved-account count when the API returns one, else the fixed figure from constants
-const toCountLabel = (count) => (count ? `${count.toLocaleString("en-IN")}+` : TRADE_PROOF.dealers || "");
-
-function ProofCount({ count: value, className }) {
-    const count = toCountLabel(value);
-    const plus = count.endsWith("+");
-    return (
-        <span className={clsx("font-black leading-none tracking-tight text-white", className)}>
-            {plus ? count.slice(0, -1) : count}
-            {plus && <span className="text-orange-500">+</span>}
-        </span>
-    );
-}
-
-function ProofHeadline({ count, countClassName, className }) {
+function ProofHeadline({ countClassName, className }) {
     return (
         <p className="flex min-w-0 items-baseline gap-1 whitespace-nowrap sm:gap-2">
             <span className={clsx("font-bold uppercase", className)}>{TRADE_PROOF.headlineLead}</span>
-            <ProofCount count={count} className={countClassName} />
+            <ProofCount className={countClassName} />
             <span className={clsx("font-bold uppercase", className)}>{TRADE_PROOF.headlineTail}</span>
         </p>
     );
 }
 
-function AudienceLine({ className }) {
+function Stars({ className }) {
     return (
-        <p className={clsx("flex min-w-0 items-center gap-1.5 text-xs font-medium", className)}>
-            <FiCheckCircle aria-hidden="true" className="shrink-0 text-emerald-400" />
-            <span className="truncate">{TRADE_PROOF.audience}</span>
-        </p>
+        <span aria-hidden="true" className={clsx("items-center gap-0.5 text-amber-400", className)}>
+            {Array.from({ length: 5 }, (_, i) => (
+                <FaStar key={i} />
+            ))}
+        </span>
     );
 }
 
 // Desktop glass card (bottom-right of the hero) — the trade version of the website's rating card.
-export function TradeProofCard({ count, className }) {
+export function TradeProofCard({ google, className }) {
     return (
         <div className={clsx(GLASS, "flex w-fit items-center gap-5 rounded-2xl px-5 py-4 shadow-2xl shadow-black/30", className)}>
             <span aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-0 block h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
             <div className="leading-tight">
                 <p className="flex items-baseline gap-1.5 whitespace-nowrap text-lg font-black uppercase tracking-tight text-white">
                     {TRADE_PROOF.headlineLead}
-                    <ProofCount count={count} />
+                    <ProofCount />
                 </p>
                 <p className="mt-1 whitespace-nowrap text-[11px] font-bold uppercase tracking-[0.12em] text-white/60">
                     {TRADE_PROOF.headlineTail} {TRADE_PROOF.subline}
                 </p>
             </div>
-            <span aria-hidden="true" className="h-11 w-px shrink-0 bg-white/20" />
-            <div className="leading-tight">
-                <AvatarStack />
-                <AudienceLine className="mt-2 text-white/75" />
-            </div>
+            {google && (
+                <>
+                    <span aria-hidden="true" className="h-11 w-px shrink-0 bg-white/20" />
+                    <div className="flex items-center gap-3 whitespace-nowrap leading-tight">
+                        <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-2xl shadow-md shadow-black/20">
+                            <FcGoogle />
+                        </span>
+                        <div>
+                            <p className="flex items-center gap-2">
+                                <span className="text-lg font-black tracking-tight text-white">
+                                    {google.rating.toFixed(1)}
+                                    <span className="text-xs font-semibold tracking-normal text-white/60">/5</span>
+                                </span>
+                                <Stars className="flex text-sm" />
+                            </p>
+                            <p className="mt-0.5 text-xs font-medium text-white/75">{formatCount(google.count)} Google Reviews</p>
+                        </div>
+                    </div>
+                </>
+            )}
         </div>
     );
 }
 
-// Slim single-row version for phones/tablets; the hero kicker already names the audience on phones.
-export function TradeProofPill({ count, className }) {
+// Slim single-row version for phones/tablets; phones show the score only, with the count for screen readers.
+export function TradeProofPill({ google, className }) {
     return (
-        <div className={clsx(GLASS, "flex w-fit max-w-full items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3.5 shadow-lg shadow-black/30 sm:gap-2.5 sm:pr-4", className)}>
-            <AvatarStack size="responsive" />
-            <ProofHeadline count={count} countClassName="text-sm sm:text-base" className="text-[10px] tracking-[0.08em] text-white/80 sm:text-[11px]" />
-            <span aria-hidden="true" className="hidden h-4 w-px shrink-0 bg-white/20 sm:block" />
-            <AudienceLine className="hidden text-white/75 sm:flex" />
+        <div className={clsx(GLASS, "flex w-fit max-w-full items-center gap-2 rounded-full px-3 py-2 shadow-lg shadow-black/30 sm:gap-3 sm:px-4 sm:py-2.5", className)}>
+            <ProofHeadline countClassName="text-sm sm:text-base" className="text-[10px] tracking-[0.04em] text-white/80 min-[360px]:tracking-[0.08em] sm:text-[11px]" />
+            {google && (
+                <>
+                    <span aria-hidden="true" className="h-4 w-px shrink-0 bg-white/20" />
+                    <p className="flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-medium text-white/75 sm:gap-1.5">
+                        <FcGoogle aria-hidden="true" className="text-sm sm:text-lg" />
+                        <span className="font-black text-white sm:text-sm">{google.rating.toFixed(1)}</span>
+                        <FaStar aria-hidden="true" className="text-[10px] text-amber-400 sm:hidden" />
+                        <Stars className="hidden text-xs sm:flex" />
+                        <span className="sr-only sm:not-sr-only">{formatCount(google.count)} Google Reviews</span>
+                    </p>
+                </>
+            )}
         </div>
     );
 }

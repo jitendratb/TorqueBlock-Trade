@@ -13,7 +13,7 @@ export default function CartPage() {
             <div className="mx-auto max-w-2xl">
                 <div className="mb-6">
                     <CartTitle as="h1" units={units} className="text-lg sm:text-xl" />
-                    <p className="mt-1 text-xs text-zinc-400 sm:text-sm">Review your tyres, billing details and payment.</p>
+                    <p className="mt-1 text-xs text-zinc-400 sm:text-sm">Review your tyres and choose how to pay.</p>
                 </div>
 
                 <Card variant="frosted" className="flex min-h-[460px] flex-col overflow-hidden">

@@ -9,8 +9,7 @@ import CheckoutFlow from "./CheckoutFlow";
 import OrderSuccessModal from "./OrderSuccessModal";
 
 const STEP_TITLES = {
-    address: ["Billing &", "Address", "Step 2 of 3 · Invoicing details", "items"],
-    payment: ["Payment", "Method", "Step 3 of 3 · Choose how to pay", "address"],
+    credit: ["Pay on", "Credit", "Confirm your credit order", "items"],
 };
 
 function StepHeader({ step, units, hasItems, onBack }) {
@@ -29,8 +28,8 @@ function StepHeader({ step, units, hasItems, onBack }) {
                 icon={<FiArrowLeft size={16} />}
             />
             <div>
-                <h2 className="text-sm sm:text-base font-black tracking-[0.08em] uppercase text-white">
-                    {title} <span className="text-[#A35229]">{accent}</span>
+                <h2 className="text-xs font-black tracking-widest uppercase text-white">
+                    {title} <span className="text-orange-500">{accent}</span>
                 </h2>
                 <p className="text-[11px] text-zinc-400">{subtitle}</p>
             </div>
@@ -38,7 +37,7 @@ function StepHeader({ step, units, hasItems, onBack }) {
     );
 }
 
-// Checkout drawer: items -> billing & address -> payment (Razorpay or Pay on Credit).
+// Checkout drawer: items -> GoKwik popup, or items -> credit confirmation.
 export default function OrderDrawer() {
     const open = useUiStore((s) => s.orderListOpen);
     const setOpen = useUiStore((s) => s.setOrderListOpen);
@@ -51,7 +50,7 @@ export default function OrderDrawer() {
             <Drawer
                 open={open}
                 onClose={close}
-                label="Order list"
+                label="Shopping cart"
                 header={
                     <StepHeader
                         step={checkout.currentStep}

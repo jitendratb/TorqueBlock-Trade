@@ -7,6 +7,7 @@ export const useOrderListStore = create(
     persist(
         (set) => ({
             items: [],
+            coupon: null,
 
             add: (line) =>
                 set((state) => {
@@ -19,9 +20,10 @@ export const useOrderListStore = create(
                 }),
             setQuantity: (id, quantity) => set((state) => ({ items: state.items.map((i) => (i.id === id ? { ...i, quantity: Math.max(1, quantity) } : i)) })),
             remove: (id) => set((state) => ({ items: state.items.filter((i) => i.id !== id) })),
-            clear: () => set({ items: [] }),
+            setCoupon: (coupon) => set({ coupon }),
+            clear: () => set({ items: [], coupon: null }),
         }),
-        { name: "trade-order-list", skipHydration: true }
+        { name: "trade-order-list", skipHydration: true, partialize: ({ items }) => ({ items }) }
     )
 );
 
@@ -31,6 +33,7 @@ export const selectUnits = (state) => state.items.reduce((sum, i) => sum + i.qua
 export const toLine = (product, size, quantity) => ({
     id: size.id,
     productName: product.name,
+    brandId: product.brand?.id || null,
     brandName: product.brand?.name || "",
     image: size.images?.[0] || product.image || product.images?.[0] || "",
     images: (size.images && size.images.length > 0) ? size.images : (product.images || []),

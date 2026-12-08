@@ -1,12 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { FaArrowRight } from "react-icons/fa6";
 import { Button, Field, FormError, Input } from "@/components/ui";
 import useAsyncAction from "@/hooks/useAsyncAction";
 import { useCountdown } from "@/hooks/useCountdown";
+import { sendKwikpassOtp, verifyKwikpassOtp } from "@/lib/kwikpass";
 import { digitsOnly, validate } from "@/lib/validation";
-import { sendOtp, verifyOtp } from "@/services/AuthService";
+import { kwikpassLogin, sendOtp, verifyOtp } from "@/services/AuthService";
 import { useAuthStore } from "@/store/authStore";
+import AuthHeading from "./AuthHeading";
+import KwikpassButton from "./KwikpassButton";
 import OtpStep from "./OtpStep";
 
 export default function OtpForm({ onSuccess, onRegister }) {
@@ -14,6 +18,9 @@ export default function OtpForm({ onSuccess, onRegister }) {
     const [phone, setPhone] = useState("");
     const [otp, setOtp] = useState("");
     const [otpToken, setOtpToken] = useState("");
+    const [kwikpassOtp, setKwikpassOtp] = useState(false);
+    const [offerWhatsapp, setOfferWhatsapp] = useState(false);
+    const loggingIn = useRef(false);
     const { run, busy: loading, error, errorCode, setError } = useAsyncAction();
     const { seconds: cooldown, start: startCooldown } = useCountdown(0);
 
@@ -21,47 +28,65 @@ export default function OtpForm({ onSuccess, onRegister }) {
         run(async () => {
             const res = await sendOtp(phone);
             setOtpToken(res.otpVerifyToken);
+            setOtp("");
             startCooldown(30);
         });
+
+    const sendKwikpassCode = () =>
+        run(
+            async () => {
+                await sendKwikpassOtp(phone);
+                setKwikpassOtp(true);
+                setOtp("");
+                startCooldown(30);
+            },
+            { onError: () => setOfferWhatsapp(true) }
+        );
+
+    const logIn = (getToken) => {
+        // Verifying a KwikPass OTP can also fire the one-tap event.
+        if (loggingIn.current) return;
+        loggingIn.current = true;
+        run(async () => {
+            const profile = await startSession(await getToken());
+            onSuccess?.(profile);
+        }).finally(() => {
+            loggingIn.current = false;
+        });
+    };
 
     const requestOtp = (e) => {
         e.preventDefault();
         const message = validate({ phone });
         if (message) return setError(message);
-        sendCode();
+        sendKwikpassCode();
     };
 
     const confirmOtp = (e) => {
         e.preventDefault();
+        if (kwikpassOtp) return logIn(async () => kwikpassLogin(await verifyKwikpassOtp(phone, otp)));
         const message = validate({ otp });
         if (message) return setError(message);
-        run(async () => {
-            const res = await verifyOtp(otp, otpToken);
-            const profile = await startSession(res.token);
-            onSuccess?.(profile);
-        });
+        logIn(async () => (await verifyOtp(otp, otpToken)).token);
     };
 
-    if (!otpToken) {
+    if (!otpToken && !kwikpassOtp) {
         return (
             <div>
-                <div className="mb-5">
-                    <h2 className="text-base sm:text-lg font-black tracking-[0.1em] uppercase text-white">AUTHENTICATION</h2>
-                    <p className="mt-1 text-xs sm:text-[13px] text-zinc-400">
-                        Enter your mobile number to receive an OTP on WhatsApp
-                    </p>
-                </div>
+                <AuthHeading>Enter your mobile number to receive an OTP</AuthHeading>
 
                 <form onSubmit={requestOtp}>
                     <Field label="Mobile Number" htmlFor="auth-mobile">
                         <Input
                             id="auth-mobile"
                             autoFocus
-                            prefix="+91"
+                            prefix={<span className="border-r border-white/10 pr-3">+91</span>}
+                            wrapperClassName="!bg-white/[0.02] hover:!border-orange-500"
+                            className="placeholder:!text-zinc-300"
                             type="tel"
                             inputMode="numeric"
                             maxLength={10}
-                            placeholder="Enter 10 digit number"
+                            placeholder="Enter 10-digit number"
                             value={phone}
                             onChange={(e) => {
                                 setPhone(digitsOnly(e.target.value));
@@ -94,24 +119,33 @@ export default function OtpForm({ onSuccess, onRegister }) {
 
                             <Button
                                 type="submit"
-                                variant="brand"
                                 size="lg"
                                 full
                                 loading={loading}
                                 loadingText="Sending OTP…"
                                 disabled={phone.length !== 10}
-                                rightIcon={<span className="text-base leading-none">→</span>}
+                                rightIcon={<FaArrowRight className="text-xs" />}
                                 className="mt-5"
                             >
                                 GET ONE-TIME PASSWORD
                             </Button>
+
+                            {offerWhatsapp && (
+                                <Button variant="link" size="sm" full disabled={loading || phone.length !== 10} onClick={sendCode} className="mt-3">
+                                    Get the OTP on WhatsApp instead
+                                </Button>
+                            )}
                         </>
                     )}
-
-                    <p className="mt-3.5 text-center text-[11px] sm:text-xs text-zinc-400 font-normal leading-relaxed">
-                        Note: Verification code (OTP) will be delivered to your number on WhatsApp.
-                    </p>
                 </form>
+
+                {/* Outside the form: GoKwik's button would submit it. */}
+                {errorCode !== "NOT_REGISTERED" && (
+                    <KwikpassButton
+                        onToken={(kpToken) => logIn(() => kwikpassLogin(kpToken))}
+                        onFail={() => setError("Your saved login has expired. Please enter your mobile number.")}
+                    />
+                )}
             </div>
         );
     }
@@ -120,6 +154,8 @@ export default function OtpForm({ onSuccess, onRegister }) {
         <OtpStep
             id="auth-otp"
             phone={phone}
+            length={kwikpassOtp ? 4 : 6}
+            channel={kwikpassOtp ? "" : undefined}
             otp={otp}
             onOtpChange={(val) => {
                 setOtp(val);
@@ -127,15 +163,17 @@ export default function OtpForm({ onSuccess, onRegister }) {
             }}
             onSubmit={confirmOtp}
             onBack={() => {
+                // Going back may mean GoKwik's OTP never arrived.
+                setOfferWhatsapp(kwikpassOtp);
                 setOtpToken("");
+                setKwikpassOtp(false);
                 setOtp("");
                 setError();
             }}
-            onResend={sendCode}
+            onResend={kwikpassOtp ? sendKwikpassCode : sendCode}
             cooldown={cooldown}
             loading={loading}
             loadingText="Verifying…"
-            submitLabel="VERIFY & CONTINUE"
             error={error}
         />
     );

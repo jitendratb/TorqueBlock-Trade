@@ -2,27 +2,25 @@
 
 import { IoCartOutline } from "react-icons/io5";
 import { Button } from "@/components/ui";
-import BillingStep from "./BillingStep";
+import CreditStep from "./CreditStep";
 import ItemsStep from "./ItemsStep";
-import PaymentStep from "./PaymentStep";
 
 export default function CheckoutFlow({ checkout, onClose }) {
     const {
         items,
         lines,
-        total,
-        units,
         totals,
+        creditTotals,
+        coupon,
+        couponSavings,
+        setCoupon,
         gstRate,
         isApproved,
         account,
-        defaultBilling,
         billing,
-        errors,
+        billingReady,
         currentStep,
         setStep,
-        mode,
-        setPaymentChoice,
         creditUsable,
         branchId,
         setBranchChoice,
@@ -30,10 +28,9 @@ export default function CheckoutFlow({ checkout, onClose }) {
         sending,
         setQuantity,
         remove,
-        goToBilling,
-        goToPayment,
-        onBillingChange,
-        pay,
+        goToCredit,
+        payOnline,
+        payOnCredit,
     } = checkout;
 
     if (items.length === 0) {
@@ -59,50 +56,39 @@ export default function CheckoutFlow({ checkout, onClose }) {
         return (
             <ItemsStep
                 lines={lines}
-                units={units}
                 totals={totals}
                 gstRate={gstRate}
                 isApproved={isApproved}
-                billing={defaultBilling}
+                coupon={coupon}
+                couponSavings={couponSavings}
+                onCoupon={setCoupon}
                 onRemove={remove}
                 onQuantity={setQuantity}
-                onNext={goToBilling}
-            />
-        );
-    }
-
-    if (currentStep === "address") {
-        return (
-            <BillingStep
-                values={billing}
-                errors={errors}
-                onChange={onBillingChange}
-                units={units}
-                total={total}
-                onBack={() => setStep("items")}
-                onNext={goToPayment}
-                onClose={onClose || (() => setStep("items"))}
+                showCredit={Boolean(account?.canOrderOnCredit)}
+                creditUsable={creditUsable}
+                sending={sending}
+                onPayOnline={payOnline}
+                onCredit={goToCredit}
             />
         );
     }
 
     return (
-        <PaymentStep
+        <CreditStep
             billing={billing}
-            units={units}
-            totals={totals}
+            billingReady={billingReady}
+            totals={creditTotals}
             gstRate={gstRate}
-            mode={mode}
-            onMode={setPaymentChoice}
+            coupon={coupon}
             creditUsable={creditUsable}
             account={account}
             branchId={branchId}
             onBranch={setBranchChoice}
             lockedBranch={lockedBranch}
             sending={sending}
-            onPay={pay}
-            onBack={() => setStep("address")}
+            onPay={payOnCredit}
+            onBack={() => setStep("items")}
+            onClose={onClose}
         />
     );
 }
-

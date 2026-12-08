@@ -4,11 +4,30 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useUiStore } from "@/store/uiStore";
 import { useAuthStore } from "@/store/authStore";
-import { ensureTradeAddress } from "@/services/AddressService";
-import { createOrder, verifyOrderPayment } from "@/services/OrderService";
-import { loadRazorpayScript } from "@/lib/razorpay";
+import { ensureTradeAddress, findAddress } from "@/services/AddressService";
+import { fetchOutOfStockIds } from "@/services/CatalogService";
+import { createOrder, getGokwikCheckout, startGokwikCheckout } from "@/services/OrderService";
+import { closeGokwikCheckout, loadGokwikScript, openGokwikCheckout } from "@/lib/gokwik";
 
 const shortId = (id = "") => String(id).slice(-6).toUpperCase();
+const GOKWIK_POLL_ATTEMPTS = 10;
+const GOKWIK_POLL_DELAY_MS = 2000;
+const GOKWIK_WATCH_DELAY_MS = 3000;
+const GOKWIK_WATCH_LIMIT_MS = 15 * 60 * 1000;
+const GOKWIK_CLOSE_GRACE_MS = 3000;
+const GOKWIK_CLOSE_ATTEMPTS = 3;
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const getPaidOrder = async (cartId) => (await getGokwikCheckout(cartId))?.data?.order || null;
+
+async function pollGokwikOrder(cartId, attempts = GOKWIK_POLL_ATTEMPTS) {
+    for (let attempt = 0; attempt < attempts; attempt++) {
+        const order = await getPaidOrder(cartId);
+        if (order) return order;
+        if (attempt < attempts - 1) await wait(GOKWIK_POLL_DELAY_MS);
+    }
+    return null;
+}
 
 export function usePlaceOrder() {
     const router = useRouter();
@@ -17,6 +36,7 @@ export function usePlaceOrder() {
     const notify = useUiStore((s) => s.notify);
     const openLogin = useUiStore((s) => s.openLogin);
     const setOrderListOpen = useUiStore((s) => s.setOrderListOpen);
+    const setVerifyingPayment = useUiStore((s) => s.setVerifyingPayment);
 
     const ensureCanOrder = useCallback(() => {
         if (!token) {
@@ -40,25 +60,30 @@ export function usePlaceOrder() {
     }, [token, profile, notify, openLogin, setOrderListOpen, router]);
 
     const placeOrder = useCallback(
-        async (lines, billing, paymentMethod = "Razorpay", branchId = null) => {
+        async (lines, billing, paymentMethod = "GoKwik", branchId = null, couponId = undefined) => {
             if (!lines.length || !ensureCanOrder()) return null;
 
             const isCredit = paymentMethod.toLowerCase().includes("credit");
 
             try {
-                const address = await ensureTradeAddress(billing, profile.address);
-                const res = await createOrder({
-                    paymentMethod: isCredit ? "Pay on Credit" : "Razorpay",
-                    addressId: address.id,
-                    branchId,
-                    lines,
-                });
-
-                const orderData = res.data;
-                const razorpayOrder = res.razorpayOrder;
-                const razorpayKey = res.razorpayKey || process.env.NEXT_PUBLIC_RAZORPAY_KEY;
+                // The saved cart can be older than the stock, and the order API does not check it.
+                const outOfStock = await fetchOutOfStockIds().catch(() => new Set());
+                const unavailable = lines.filter((line) => outOfStock.has(String(line.id)));
+                if (unavailable.length) {
+                    const names = unavailable.map((line) => [line.productName, line.size].filter(Boolean).join(" ")).join(", ");
+                    notify("error", `Out of stock: ${names}. Please remove out of stock items from your cart before proceeding.`);
+                    return null;
+                }
 
                 if (isCredit) {
+                    const address = await ensureTradeAddress(billing, profile.address);
+                    const res = await createOrder({
+                        paymentMethod: "Pay on Credit",
+                        addressId: address.id,
+                        branchId,
+                        lines,
+                    });
+                    const orderData = res.data;
                     notify("success", `Trade Order #${shortId(orderData?._id)} placed on business credit.`);
                     return {
                         ...orderData,
@@ -70,84 +95,132 @@ export function usePlaceOrder() {
                     };
                 }
 
-                if (!razorpayOrder?.id || !razorpayKey) {
-                    console.error("Razorpay order details missing from response:", res);
-                    notify("error", "Unable to start Razorpay payment session. Please try again.");
-                    return orderData;
+                // No address here: the buyer picks it inside GoKwik, same as the website.
+                const res = await startGokwikCheckout({ branchId, couponId, lines, });
+
+                const { mid, environment, merchantCheckoutId, phoneNumber, total } = res?.data || {};
+                if (!mid || !merchantCheckoutId) {
+                    notify("error", res?.message || "Unable to start GoKwik checkout. Please try again.");
+                    return null;
                 }
 
-                const sdkLoaded = await loadRazorpayScript();
-                if (!sdkLoaded || typeof window === "undefined" || !window.Razorpay) {
-                    notify("error", "Failed to load Razorpay payment gateway. Please check your internet connection.");
-                    return orderData;
+                const sdkLoaded = await loadGokwikScript(environment);
+                
+                if (!sdkLoaded) {
+                    notify("error", "Payment gateway failed to load. Please refresh the page and try again.");
+                    return null;
                 }
+
+                setOrderListOpen(false);
 
                 return new Promise((resolve) => {
-                    const options = {
-                        key: razorpayKey,
-                        amount: razorpayOrder.amount,
-                        currency: razorpayOrder.currency || "INR",
-                        name: "Torque Block Trade",
-                        description: `Trade Order #${shortId(orderData?._id)}`,
-                        order_id: razorpayOrder.id,
-                        prefill: {
-                            name: billing.businessName || billing.contactName || profile.name || "",
-                            email: billing.email || profile.email || "",
-                            contact: billing.phone || profile.phone || "",
-                        },
-                        theme: {
-                            color: "#f97316",
-                        },
-                        handler: async function (response) {
-                            try {
-                                const verifyRes = await verifyOrderPayment({
-                                    razorpay_payment_id: response.razorpay_payment_id,
-                                    razorpay_order_id: response.razorpay_order_id,
-                                    razorpay_signature: response.razorpay_signature,
-                                });
-
-                                const confirmedData = verifyRes.data || orderData;
-                                if (verifyRes.pending) {
-                                    notify("info", verifyRes.message);
-                                    console.warn("[payment] Razorpay capture pending:", verifyRes.captureFailure);
-                                }
-                                resolve({
-                                    ...orderData,
-                                    ...confirmedData,
-                                    _id: confirmedData._id || orderData._id,
-                                    confirmed: !verifyRes.pending,
-                                    paymentId: response.razorpay_payment_id,
-                                    paidAmount: confirmedData.paidAmount || orderData.paidAmount || (razorpayOrder.amount ? razorpayOrder.amount / 100 : 0),
-                                    billingAddress: billing,
-                                    items: lines,
-                                });
-                            } catch (verifyErr) {
-                                console.error("Payment verification failed:", verifyErr);
-                                notify("error", verifyErr.message || "Payment verification failed. Please contact support.");
-                                resolve(orderData);
-                            }
-                        },
-                        modal: {
-                            ondismiss: function () {
-                                notify("info", `Payment cancelled. Order #${shortId(orderData?._id)} remains pending.`);
-                                resolve(null);
-                            },
-                        },
+                    let completing = false;
+                    let settled = false;
+                    let leaving = false;
+                    const checkoutPath = window.location.pathname;
+                    const finish = (value) => {
+                        settled = true;
+                        resolve(value);
                     };
 
-                    const rzp = new window.Razorpay(options);
-                    rzp.on("payment.failed", function (failResp) {
-                        console.error("Razorpay payment failed:", failResp.error);
-                        notify("error", failResp.error?.description || "Payment failed. Please try again.");
+                    const complete = async (paidOrder = null) => {
+                        if (completing || settled) return;
+                        completing = true;
+                        closeGokwikCheckout();
+                        setVerifyingPayment(true);
+                        try {
+                            const order = paidOrder || (await pollGokwikOrder(merchantCheckoutId));
+                            if (!order) {
+                                notify("warning", "Payment received. Your order is still being confirmed, please check My Orders in a minute.");
+                                finish(null);
+                                return;
+                            }
+                            const billingAddress = await findAddress(order.address).catch(() => null);
+                            notify("success", "Payment successful! Trade order placed.");
+                            finish({ ...order, confirmed: true, paidAmount: order.paidAmount || total, billingAddress });
+                        } catch (err) {
+                            notify("error", err.message || "Could not confirm your order. Please check My Orders.");
+                            finish(null);
+                        } finally {
+                            setVerifyingPayment(false);
+                        }
+                    };
+
+                    const leave = async (attempts) => {
+                        if (leaving || completing || settled) return;
+                        leaving = true;
+                        // The popup may be closed after the money was already taken.
+                        let checkFailed = false;
+                        const order = await pollGokwikOrder(merchantCheckoutId, attempts).catch(() => {
+                            checkFailed = true;
+                            return null;
+                        });
+                        if (completing || settled) return;
+                        if (order) {
+                            complete(order);
+                            return;
+                        }
+                        if (checkFailed) {
+                            notify("warning", "Could not confirm your payment. Please check My Orders before paying again.");
+                        } else {
+                            notify("error", "Transaction failed. Your payment was not completed.");
+                        }
+                        finish(null);
+                    };
+
+                    // GoKwik's popup can stay on its loader after a successful payment and never send "order-complete".
+                    const watchPayment = async () => {
+                        const stopAt = Date.now() + GOKWIK_WATCH_LIMIT_MS;
+                        while (Date.now() < stopAt) {
+                            await wait(GOKWIK_WATCH_DELAY_MS);
+                            if (leaving || completing || settled) return;
+                            // Browser back leaves the page without GoKwik's "checkout-close" event.
+                            if (window.location.pathname !== checkoutPath) {
+                                closeGokwikCheckout();
+                                leave(1);
+                                return;
+                            }
+                            try {
+                                const order = await getPaidOrder(merchantCheckoutId);
+                                if (order) {
+                                    // Lets GoKwik close its own bank tab before the popup is removed.
+                                    await wait(GOKWIK_CLOSE_GRACE_MS);
+                                    complete(order);
+                                    return;
+                                }
+                            } catch (err) {
+                                if (err.status === 401 || err.status === 404) return;
+                            }
+                        }
+                    };
+
+                    const opened = openGokwikCheckout({
+                        mid,
+                        environment,
+                        merchantCheckoutId,
+                        phoneNumber: phoneNumber || profile.phone || "",
+                        onComplete: () => complete(),
+                        onFailure: () => {
+                            if (completing || settled) return;
+                            notify("error", "Could not open GoKwik checkout. Please try again.");
+                            finish(null);
+                        },
+                        onClose: () => leave(GOKWIK_CLOSE_ATTEMPTS),
                     });
-                    rzp.open();
+
+                    if (!opened) {
+                        notify("error", "Payment gateway is unavailable. Please try again.");
+                        finish(null);
+                        return;
+                    }
+                    watchPayment();
                 });
             } catch (err) {
                 notify("error", err.message || "Order failed. Please try again.");
                 return null;
             }
         },
-        [ensureCanOrder, profile, notify]
+        [ensureCanOrder, profile, notify, setOrderListOpen, setVerifyingPayment]
     );
 
     return { placeOrder, ensureCanOrder };

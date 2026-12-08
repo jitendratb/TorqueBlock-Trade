@@ -31,6 +31,11 @@ class AddressService {
         return retail ? { ...AddressService.toAddress(retail), id: null } : null;
     }
 
+    static async findAddress(addressId) {
+        const docs = (await api.get("/address", { silent: true })).data || [];
+        return AddressService.toAddress(docs.find((doc) => String(doc._id) === String(addressId)));
+    }
+
     // App address → backend address document.
     static toBody(values) {
         const contact = trimValues(values, CONTACT_KEYS);
@@ -72,4 +77,4 @@ class AddressService {
 }
 
 export default AddressService;
-export const ensureTradeAddress = AddressService.ensureTradeAddress;
+export const { ensureTradeAddress, findAddress } = AddressService;

@@ -27,7 +27,7 @@ export default function FilterTabs({ tabs = [], activeTab, onChange, right, righ
                                     : "text-zinc-400 hover:text-white hover:bg-white/[0.06] border-transparent"
                             )}
                         >
-                            {Icon && <Icon className="text-xs shrink-0" />}
+                            {Icon && <Icon className="hidden shrink-0 text-xs sm:block" />}
                             <span>{label}</span>
                             {count !== undefined && (
                                 <span

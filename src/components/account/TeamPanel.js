@@ -266,7 +266,7 @@ export default function TeamPanel() {
                     onAction={() => setAdding(true)}
                 />
             ) : (
-                <ul className="custom-scroll max-h-96 space-y-2.5 overflow-y-auto">
+                <ul className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
                     {team.map((member) => (
                         <MemberRow key={member.id || member.userId} member={member} />
                     ))}

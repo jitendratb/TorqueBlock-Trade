@@ -1,6 +1,13 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700;800&display=swap");
 @import "tailwindcss";
 
+/* Screens where the full order confirmation card would need to scroll */
+@custom-variant compact {
+  @media (max-height: 710px), (max-height: 760px) and (max-width: 639px) {
+    @slot;
+  }
+}
+
 /* Phones with very little height (e.g. 320x568): the hero tightens so its trust bar stays above the tab bar */
 @custom-variant short (@media (max-height: 620px));
 

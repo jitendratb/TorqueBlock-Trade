@@ -22,6 +22,12 @@ export const profileToBilling = (profile, account) => {
     };
 };
 
+export const accountToForm = (account) => ({
+    ...pick(account, ["businessName", "businessType", "contactNumber", "gstin"]),
+    ownerName: account?.primaryOwner?.name || "",
+    ...pick(account?.billingAddress, ADDRESS_KEYS),
+});
+
 export const formatAddress = (address) => address?.addressLine1 ? [address.addressLine1, address.addressLine2, `${address.city}, ${address.state} - ${address.pincode}`]
     .filter(Boolean)
     .join(", ") : "";
@@ -31,8 +37,6 @@ const RULE_FOR = {
     primaryOwnerNumber: "phone",
     contactNumber: "phone",
     gstin: "gstin",
-    pan: "pan",
-    panNumber: "pan",
     pincode: "pincode",
     email: "email",
 };

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { BsCheckCircleFill, BsHeadset, BsPatchCheck } from "react-icons/bs";
-import { FiChevronDown, FiChevronLeft, FiChevronRight, FiChevronUp, FiFileText, FiLock, FiMaximize2, FiShield, FiSliders, FiX, } from "react-icons/fi";
+import { FiChevronDown, FiChevronUp, FiFileText, FiLock, FiMaximize2, FiShield, FiSliders, } from "react-icons/fi";
 import { HiSparkles } from "react-icons/hi2";
 import { Breadcrumbs, Button, Card, CustomImage, ShareButtons } from "@/components/ui";
 import useImageCarousel from "@/hooks/useImageCarousel";
@@ -14,6 +14,7 @@ import { extractProductImages } from "@/lib/image";
 import { selectIsApproved, useAuthStore } from "@/store/authStore";
 import { useCatalogStore } from "@/store/catalogStore";
 import { useUiStore } from "@/store/uiStore";
+import PhotoViewer from "./PhotoViewer";
 import StockTable from "./StockTable";
 
 export default function ProductDetail({ product, size = null }) {
@@ -35,8 +36,7 @@ export default function ProductDetail({ product, size = null }) {
         [product, familyData]
     );
 
-    const { index: safeActiveIdx, current: currentImage, setIndex: setActiveIdx, prev: showPrevImage, next: showNextImage } =
-        useImageCarousel(allImages);
+    const { index: safeActiveIdx, current: currentImage, setIndex: setActiveIdx } = useImageCarousel(allImages);
 
     const modelHref = tyreHref(product);
     const path = tyreHref(product, size);
@@ -166,9 +166,9 @@ export default function ProductDetail({ product, size = null }) {
                                     role="button"
                                     tabIndex={0}
                                     aria-label="View Tyre full screen"
-                                    onClick={() => setIsPhotoOpen(true)}
+                                    onClick={() => allImages.length && setIsPhotoOpen(true)}
                                     onKeyDown={(e) => {
-                                        if (e.key === "Enter" || e.key === " ") setIsPhotoOpen(true);
+                                        if (allImages.length && (e.key === "Enter" || e.key === " ")) setIsPhotoOpen(true);
                                     }}
                                     className="group relative w-full cursor-zoom-in touch-pan-y overflow-hidden h-full flex items-center justify-center select-none"
                                 >
@@ -488,67 +488,13 @@ export default function ProductDetail({ product, size = null }) {
             </div>
 
             {isPhotoOpen && (
-                <div
-                    className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-md p-4 sm:p-6"
-                    onClick={() => setIsPhotoOpen(false)}
-                    role="dialog"
-                    aria-modal="true"
-                >
-                    <div
-                        className="relative max-w-4xl w-full max-h-[88vh] h-[75vh] flex items-center justify-center"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <Button
-                            variant="overlay"
-                            size="md"
-                            iconOnly
-                            pill
-                            onClick={() => setIsPhotoOpen(false)}
-                            aria-label="Close photo preview"
-                            icon={<FiX size={20} />}
-                            className="absolute -top-10 sm:-top-12 right-0 z-20"
-                        />
-
-                        <div className="relative w-full h-full rounded-2xl overflow-hidden bg-black/60 border border-white/15 p-4 flex items-center justify-center shadow-2xl">
-                            <CustomImage
-                                src={currentImage}
-                                alt={`${product.name} - large preview`}
-                                fill
-                                sizes="(max-width: 1200px) 90vw, 1000px"
-                                imageClassName="object-contain p-4 filter drop-shadow-[0_20px_40px_rgba(0,0,0,0.9)]"
-                            />
-
-                            {allImages.length > 1 && (
-                                <>
-                                    <Button
-                                        variant="overlay"
-                                        size="lg"
-                                        iconOnly
-                                        pill
-                                        onClick={showPrevImage}
-                                        aria-label="Previous photo"
-                                        icon={<FiChevronLeft size={20} />}
-                                        className="absolute left-3 top-1/2 -translate-y-1/2 z-10"
-                                    />
-                                    <Button
-                                        variant="overlay"
-                                        size="lg"
-                                        iconOnly
-                                        pill
-                                        onClick={showNextImage}
-                                        aria-label="Next photo"
-                                        icon={<FiChevronRight size={20} />}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 z-10"
-                                    />
-
-                                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 rounded-full border border-white/15 bg-black/80 px-3 py-1 text-xs font-bold text-zinc-300">
-                                        {safeActiveIdx + 1} of {allImages.length}
-                                    </div>
-                                </>
-                            )}
-                        </div>
-                    </div>
-                </div>
+                <PhotoViewer
+                    images={allImages}
+                    index={safeActiveIdx}
+                    onSelect={setActiveIdx}
+                    onClose={() => setIsPhotoOpen(false)}
+                    name={product.name}
+                />
             )}
         </div>
     );

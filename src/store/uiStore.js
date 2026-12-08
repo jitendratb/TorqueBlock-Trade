@@ -9,12 +9,14 @@ export const useUiStore = create((set) => ({
     loginOpen: false,
     orderListOpen: false,
     menuOpen: false,
+    verifyingPayment: false,
     toast: null,
 
     openLogin: () => set({ loginOpen: true, menuOpen: false }),
     closeLogin: () => set({ loginOpen: false }),
     setOrderListOpen: (orderListOpen) => set({ orderListOpen, menuOpen: false }),
     setMenuOpen: (menuOpen) => set({ menuOpen }),
+    setVerifyingPayment: (verifyingPayment) => set({ verifyingPayment }),
 
     notify: (type, text) => {
         clearTimeout(toastTimer);

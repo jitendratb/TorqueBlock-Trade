@@ -1,11 +1,12 @@
 import { api } from "@/api";
 
-// Logged-in user's orders live on /user-orders; /orders is a separate router without these endpoints.
+// Logged-in user's orders live on /user-orders; GoKwik checkout lives on /gokwik.
 const ORDERS_BASE = "/user-orders";
+const GOKWIK_BASE = "/gokwik";
 
-// Trade order placement, payment verification and order history.
+// Trade order placement, GoKwik checkout, and order history.
 class OrderService {
-    static createOrder = ({ paymentMethod = "Razorpay", addressId, branchId, lines = [] }) =>
+    static createOrder = ({ paymentMethod = "Pay on Credit", addressId, branchId, lines = [] }) =>
         api.post(`${ORDERS_BASE}/create`, {
             paymentMethod,
             orderType: "trade order",
@@ -20,7 +21,23 @@ class OrderService {
             })),
         });
 
-    static verifyOrderPayment = (payload) => api.post(`${ORDERS_BASE}/verify-payment`, payload);
+    static startGokwikCheckout = ({ branchId, couponId, lines = [] }) =>
+        api.post(
+            `${GOKWIK_BASE}/checkout`,
+            {
+                orderType: "trade order",
+                tradeBranch: branchId || undefined,
+                couponId,
+                items: lines.map((line) => ({
+                    productId: line.id,
+                    quantity: line.quantity,
+                })),
+            },
+            { silent: true }
+        );
+
+    static getGokwikCheckout = (cartId) =>
+        api.get(`${GOKWIK_BASE}/checkout/${encodeURIComponent(cartId)}`, { silent: true });
 
     static fetchOrders = ({ page = 1, limit = 10, status, search } = {}) =>
         api.get(`${ORDERS_BASE}/history`, {
@@ -34,4 +51,4 @@ class OrderService {
 }
 
 export default OrderService;
-export const { createOrder, verifyOrderPayment, fetchOrders } = OrderService;
+export const { createOrder, startGokwikCheckout, getGokwikCheckout, fetchOrders } = OrderService;

@@ -1,10 +1,11 @@
 "use client";
 
-import { Button, Field, FormError, Input } from "@/components/ui";
-import { digitsOnly } from "@/lib/validation";
+import { FaArrowLeft, FaArrowRight } from "react-icons/fa6";
+import { Button, FormError, OtpInput } from "@/components/ui";
+import AuthHeading from "./AuthHeading";
 
 /**
- * Reusable 6-digit WhatsApp OTP verification step shared by Login (OtpForm) and RegistrationForm.
+ * Reusable OTP verification step (6-digit WhatsApp by default) shared by Login (OtpForm) and RegistrationForm.
  */
 export default function OtpStep({
     id = "auth-otp",
@@ -19,67 +20,51 @@ export default function OtpStep({
     cooldown = 0,
     loading = false,
     loadingText = "Verifying…",
-    submitLabel = "VERIFY & CONTINUE",
+    submitLabel = "Verify & Proceed",
     error = "",
+    length = 6,
+    channel = "on WhatsApp",
 }) {
     return (
-        <div className="space-y-5">
-            <div>
-                <h2 className="text-base sm:text-lg font-black tracking-[0.1em] uppercase text-white">AUTHENTICATION</h2>
-                <p className="mt-1 text-xs sm:text-[13px] text-zinc-400">
-                    {description || (
-                        <>
-                            Enter the 6-digit OTP sent to{" "}
-                            <span className="font-bold text-white">+91 {phone}</span> on WhatsApp
-                        </>
-                    )}
-                </p>
-            </div>
+        <div>
+            <AuthHeading>
+                {description || `Enter the ${length}-digit code sent to +91 ${phone.slice(0, 3)}-${phone.slice(3, 6)}-${phone.slice(6)} ${channel}`.trim()}
+            </AuthHeading>
 
             <form onSubmit={onSubmit} className="space-y-4">
-                <Field label="One-Time Password" htmlFor={id}>
-                    <Input
-                        id={id}
-                        autoFocus
-                        type="tel"
-                        inputMode="numeric"
-                        maxLength={6}
-                        placeholder="••••••"
-                        value={otp}
-                        onChange={(e) => onOtpChange(digitsOnly(e.target.value))}
-                        className="py-3 sm:py-3.5 text-center text-lg tracking-[0.5em] font-bold placeholder:text-zinc-600"
-                    />
-                </Field>
+                <div className="flex items-center justify-between gap-3">
+                    <label htmlFor={id} className="text-xs font-bold uppercase text-white">Verification Code</label>
+                    <Button variant="link" size="xs" uppercase disabled={loading} onClick={onBack} icon={<FaArrowLeft className="text-[9px]" />}>
+                        {backLabel}
+                    </Button>
+                </div>
 
-                {error && <FormError>{error}</FormError>}
+                <OtpInput id={id} value={otp} onChange={onOtpChange} length={length} error={error} disabled={loading} />
+
+                <FormError className="text-center">{error}</FormError>
 
                 <Button
                     type="submit"
-                    variant="brand"
                     size="lg"
                     full
                     loading={loading}
                     loadingText={loadingText}
-                    disabled={otp.length !== 6}
-                    rightIcon={<span className="text-base leading-none">→</span>}
+                    disabled={otp.length !== length}
+                    rightIcon={<FaArrowRight className="text-xs" />}
                 >
                     {submitLabel}
                 </Button>
 
-                <div className="flex items-center justify-between text-xs text-zinc-400 font-medium">
-                    <Button variant="text" size="sm" uppercase={false} disabled={loading} onClick={onBack}>
-                        {backLabel}
-                    </Button>
-                    <Button variant="text" size="sm" uppercase={false} disabled={loading || cooldown > 0} onClick={onResend}>
-                        {cooldown > 0 ? `Resend OTP (${cooldown}s)` : "Resend OTP"}
-                    </Button>
+                <div className="flex min-h-5 items-center justify-center text-[11px] font-medium text-zinc-200">
+                    {cooldown > 0 ? (
+                        <p>Resend code in <span className="font-bold text-orange-400">{cooldown}s</span></p>
+                    ) : (
+                        <Button variant="link" size="xs" uppercase disabled={loading} onClick={onResend}>
+                            Resend Code
+                        </Button>
+                    )}
                 </div>
-
-                <p className="text-center text-[11px] sm:text-xs text-zinc-400 font-normal leading-relaxed">
-                    Note: Verification code (OTP) will be delivered to your number on WhatsApp.
-                </p>
             </form>
         </div>
     );
 }
-

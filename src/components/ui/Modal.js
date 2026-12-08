@@ -16,7 +16,7 @@ export default function Modal({
     label = "Dialog modal",
     children,
     className = "max-w-[460px] w-full rounded-2xl sm:rounded-3xl p-4 min-[360px]:p-6 sm:p-7 bg-[#22262E]/95 border border-white/10 backdrop-blur-xl shadow-2xl",
-    closeButtonClassName = "absolute right-4 top-4 sm:right-5 sm:top-5 h-8 w-8 rounded-lg bg-white/10 hover:bg-white/15 text-zinc-400 hover:text-white"
+    backdropClassName = "bg-black/75 backdrop-blur-md",
 }) {
     useEffect(() => {
         if (!open) return;
@@ -43,7 +43,7 @@ export default function Modal({
                 type="button"
                 aria-label="Close modal"
                 onClick={onClose}
-                className="absolute inset-0 bg-black/75 backdrop-blur-md cursor-default"
+                className={clsx("absolute inset-0 cursor-default", backdropClassName)}
             />
 
             {/* Modal Content Box */}
@@ -57,7 +57,7 @@ export default function Modal({
                 <span aria-hidden="true" className="mx-auto -mt-2 mb-4 block h-1 w-10 rounded-full bg-white/20 sm:hidden" />
                 <CloseButton
                     onClick={onClose}
-                    className={closeButtonClassName}
+                    className="absolute right-4 top-4 z-10 sm:right-5 sm:top-5"
                     ariaLabel="Close modal"
                 />
                 {children}

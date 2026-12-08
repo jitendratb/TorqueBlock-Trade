@@ -27,6 +27,7 @@ export { default as FormActions } from "./FormActions";
 export { default as FormFields } from "./FormFields";
 export { default as GhostInput } from "./GhostInput";
 export { default as Input } from "./Input";
+export { default as OtpInput } from "./OtpInput";
 export { default as QuantityInput } from "./QuantityInput";
 export { default as Select } from "./Select";
 

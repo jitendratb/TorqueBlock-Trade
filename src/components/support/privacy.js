@@ -94,7 +94,7 @@ export default function PrivacyPolicyContent() {
                     4. Safe &amp; Secure Payments
                 </h3>
                 <p>
-                    Torque Block does not store sensitive card CVVs, net-banking passwords, or full card numbers on our servers. All digital transactions are processed safely through RBI-authorized payment gateways (like Razorpay) with bank-grade 256-bit SSL encryption.
+                    Torque Block does not store sensitive card CVVs, net-banking passwords, or full card numbers on our servers. All digital transactions are processed safely through RBI-authorized payment gateways (like GoKwik) with bank-grade 256-bit SSL encryption.
                 </p>
             </section>
 

@@ -6,6 +6,7 @@ import { AUTH_STORAGE_KEY, clearAuthCookies, configureSession, setAuthCookie } f
 import AuthService from "@/services/AuthService";
 import AddressService from "@/services/AddressService";
 import { trimValues } from "@/lib/formHelpers";
+import { logoutKwikpass } from "@/lib/kwikpass";
 
 // The access token is a JWT whose payload carries the user id (backend utils/auth.helper.js).
 const userIdFromToken = (token) => {
@@ -58,7 +59,7 @@ export const useAuthStore = create(
                 const { businessName, contactName, email, gstin } = trimValues(form, ["businessName", "contactName", "email", "gstin"]);
                 await Promise.all([
                     AuthService.updateUser(profile.id, {
-                        name: businessName || contactName,
+                        name: contactName || businessName,
                         email,
                         gstin: gstin.toUpperCase(),
                     }),
@@ -72,6 +73,7 @@ export const useAuthStore = create(
 
             logout: () => {
                 clearAuthCookies();
+                logoutKwikpass();
                 set({ token: null, profile: null, status: "ready" });
             },
         }),

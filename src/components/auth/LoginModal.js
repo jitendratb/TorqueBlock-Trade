@@ -1,24 +1,38 @@
 "use client";
 
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Modal } from "@/components/ui";
 import { useUiStore } from "@/store/uiStore";
+import LoginSuccess from "./LoginSuccess";
 import OtpForm from "./OtpForm";
+
+const SUCCESS_MS = 2000;
 
 export default function LoginModal() {
     const router = useRouter();
     const open = useUiStore((s) => s.loginOpen);
-    const close = useUiStore((s) => s.closeLogin);
+    const closeLogin = useUiStore((s) => s.closeLogin);
     const notify = useUiStore((s) => s.notify);
+    const [loggedIn, setLoggedIn] = useState(false);
+
+    const close = useCallback(() => {
+        setLoggedIn(false);
+        closeLogin();
+    }, [closeLogin]);
+
+    useEffect(() => {
+        if (!loggedIn) return;
+        const timer = setTimeout(close, SUCCESS_MS);
+        return () => clearTimeout(timer);
+    }, [loggedIn, close]);
 
     const handleSuccess = (profile) => {
+        if (profile?.isApproved) return setLoggedIn(true);
         close();
         if (!profile) {
             return notify("error", "You're logged in, but we couldn't load your trade account. Please refresh in a moment.");
-        }
-        if (profile.isApproved) {
-            return notify("success", `Welcome back${profile.name ? `, ${profile.name}` : ""}.`);
         }
         if (profile.address?.id) {
             return notify("info", "Logged in. Your trade account is awaiting activation by our team.");
@@ -32,14 +46,17 @@ export default function LoginModal() {
             open={open}
             onClose={close}
             label="Authentication"
-            className="max-w-[460px] w-full rounded-2xl sm:rounded-3xl p-4 min-[360px]:p-6 sm:p-7 bg-[#22262E]/95 border border-white/10 backdrop-blur-xl shadow-2xl text-white"
+            className="max-w-md rounded-xl bg-white/20 p-4 backdrop-blur-[100px]"
+            backdropClassName="bg-white/5 backdrop-blur-sm"
         >
-            {open && (
+            {loggedIn ? (
+                <LoginSuccess />
+            ) : (
                 <>
                     <OtpForm onSuccess={handleSuccess} onRegister={close} />
                     
-                    <p className="mt-5 border-t border-white/10 pt-4 text-center text-xs text-zinc-400"> New to Trade?{" "}
-                        <Link href="/register" onClick={close} className="font-bold text-[#F59E0B] hover:text-amber-400 transition-colors">
+                    <p className="mt-5 border-t border-white/10 pt-4 text-center text-xs text-zinc-200"> New to Trade?{" "}
+                        <Link href="/register" onClick={close} className="font-bold text-amber-400 hover:text-amber-300 transition-colors">
                             Register here
                         </Link>
                     </p>

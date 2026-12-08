@@ -1,7 +1,7 @@
 import { api } from "@/api";
 import { toAddressBody, trimValues } from "@/lib/formHelpers";
 
-const REGISTRATION_KEYS = ["primaryOwnerName", "primaryOwnerNumber", "businessName", "businessType", "contactNumber", "gstin", "pan"];
+const REGISTRATION_KEYS = ["primaryOwnerName", "primaryOwnerNumber", "businessName", "businessType", "contactNumber", "gstin"];
 
 // Trade business account management (registration, business details, team, branches).
 class AccountService {
@@ -10,7 +10,6 @@ class AccountService {
         return {
             ...body,
             gstin: body.gstin.toUpperCase(),
-            pan: body.pan.toUpperCase(),
             billingAddress: toAddressBody(values),
             ...(shipping ? { shippingAddress: toAddressBody(shipping) } : {}),
         };
@@ -21,6 +20,13 @@ class AccountService {
     static verifyRegistrationOtp = (otp, otpVerifyToken) => api.post("/trade/register/verify-otp", { otp, otpVerifyToken }, { silent: true });
 
     static getBusinessAccount = () => api.get("/trade/credit/account");
+
+    // Owner only. The owner's login mobile cannot be changed here.
+    static updateBusinessAccount = (values) =>
+        api.put("/trade/credit/account", {
+            ...trimValues(values, ["businessName", "businessType", "ownerName", "contactNumber", "gstin"]),
+            billingAddress: toAddressBody(values),
+        });
 
     static getSalesmen = async () => (await api.get("/trade/credit/salesmen")).data || [];
     static addSalesman = (payload) => api.post("/trade/credit/salesmen", payload);
@@ -34,4 +40,4 @@ class AccountService {
 
 export default AccountService;
 
-export const { registerBusinessAccount, verifyRegistrationOtp, addSalesman, updateSalesman, removeSalesman, addBranch, updateBranch, removeBranch, } = AccountService;
+export const { registerBusinessAccount, verifyRegistrationOtp, updateBusinessAccount, addSalesman, updateSalesman, removeSalesman, addBranch, updateBranch, removeBranch, } = AccountService;

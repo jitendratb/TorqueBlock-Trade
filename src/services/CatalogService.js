@@ -64,20 +64,10 @@ class CatalogService {
         }
     });
 
-    // Approved dealer account count for the home hero; null when unavailable so the card keeps its fallback figure.
-    static getDealerCount = cache(async () => {
-        try {
-            const body = await api.get("/trade/stats", {
-                adapter: "fetch",
-                fetchOptions: { next: { revalidate: 600 } },
-                silent: true,
-            });
-            const count = Number(body?.data?.dealerAccounts);
-            return Number.isFinite(count) && count > 0 ? count : null;
-        } catch {
-            return null;
-        }
-    });
+    static fetchOutOfStockIds = async () => {
+        const { data } = await api.get("/trade/stock", { silent: true });
+        return new Set(data.products.flatMap((p) => p.sizes).filter((s) => s.availability === "out_of_stock").map((s) => String(s.id)));
+    };
 
     static fetchTradePrices =async () => (await api.get("/trade/prices")).data;
 
@@ -121,5 +111,5 @@ class CatalogService {
 }
 
 export default CatalogService;
-export const { getStock, getDealerCount, fetchTradePrices, suggestCatalog, searchCatalog } = CatalogService;
+export const { getStock, fetchTradePrices, fetchOutOfStockIds, suggestCatalog, searchCatalog } = CatalogService;
 export const fetchProductFamily = (identifier) => CatalogService.fetchProductFamily(identifier);

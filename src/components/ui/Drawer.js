@@ -14,7 +14,7 @@ export function CloseButton({ onClick, className, ariaLabel = "Close" }) {
             onClick={onClick}
             aria-label={ariaLabel}
             icon={<FiX className="text-lg" />}
-            className={className}
+            className={clsx("shrink-0 !duration-300 hover:rotate-90", className)}
         />
     );
 }
@@ -75,7 +75,7 @@ export default function Drawer({
 
                 <div className="relative z-10 flex shrink-0 items-center justify-between border-b border-white/[0.06] px-4 py-4">
                     {header}
-                    <CloseButton onClick={onClose} className="hover:rotate-90 duration-300" />
+                    <CloseButton onClick={onClose} />
                 </div>
                 <div className="relative z-10 flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)]">{children}</div>
             </aside>

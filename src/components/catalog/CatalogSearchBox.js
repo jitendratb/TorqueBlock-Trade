@@ -491,7 +491,7 @@ export default function CatalogSearchBox({
                     className={clsx(
                         "z-50 overflow-y-auto overscroll-contain p-2.5 sm:p-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.75)]",
                         isHeader
-                            ? "fixed inset-x-3 top-[72px] sm:inset-x-auto sm:absolute sm:left-0 sm:right-0 sm:top-full sm:mt-2 sm:min-w-[340px] max-h-[min(400px,calc(100vh-6rem))] rounded-2xl border border-white/20 bg-[#0E1118]/95 backdrop-blur-2xl"
+                            ? "fixed inset-x-3 top-[86px] sm:inset-x-auto sm:absolute sm:left-0 sm:right-0 sm:top-full sm:mt-2 sm:min-w-[340px] max-h-[min(400px,calc(100vh-6.5rem))] rounded-2xl border border-white/20 bg-[#0E1118]/95 backdrop-blur-2xl"
                             : "absolute left-0 right-0 bottom-full mb-2 rounded-3xl border border-white/20 bg-zinc-600/40 backdrop-blur-2xl backdrop-saturate-150"
                     )}
                 >
