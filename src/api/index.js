@@ -1,31 +1,14 @@
 
 import axios from "axios";
 
-// --- 1) PRODUCTION ---
 const API_URL = "https://api.torqueblock.com/api/v1";
-const SITE_URL = "https://trade.torqueblock.com";
-
-// --- 2) TESTING / STAGING ---
-// const API_URL = "https://test.torqueblock.com/api/v1";
-// const SITE_URL = "https://test-trade.torqueblock.com";
-
-// --- 3) LOCALHOST ---
-// const API_URL = "http://localhost:4000/api/v1";
-// const SITE_URL = "http://localhost:3000";
 
 const trimUrl = (url = "") => url.trim().replace(/\/+$/, "");
-
-// Backend API base URL
 export const baseURL = trimUrl(process.env.NEXT_PUBLIC_API_URL || API_URL);
-
-// Trade Portal frontend URL (used for metadata, sitemap, links)
-export const siteUrl = trimUrl(process.env.NEXT_PUBLIC_SITE_URL || SITE_URL);
+export const siteUrl = trimUrl(process.env.NEXT_PUBLIC_SITE_URL || "https://trade.torqueblock.com");
 
 export const API_TIMEOUT = 15000;
 
-// ============================================================================
-// 2. ERRORS — every failed request is normalised to an ApiError
-// ============================================================================
 export class ApiError extends Error {
     constructor(message, status = 500, data = null, code = null) {
         super(message);
@@ -44,9 +27,6 @@ export function toApiError(error) {
     return new ApiError(message, status, data);
 }
 
-// ============================================================================
-// 3. SESSION — auth token cookies, persisted store, handlers from authStore
-// ============================================================================
 
 export const AUTH_COOKIE_NAME = "TB_AUTH";
 export const ROLE_COOKIE_NAME = "TB_ROLE";

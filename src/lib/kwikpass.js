@@ -1,11 +1,18 @@
 "use client";
 
-import { ApiError, baseURL } from "@/api";
+import { ApiError } from "@/api";
 
-// Must match the GoKwik account the API behind baseURL uses, or it cannot read the login token.
-const CONFIG = baseURL.startsWith("https://api.torqueblock.com/")
-    ? { environment: "production", mid: "19sm81lc2jnv", host: "https://pdp.gokwik.co" }
-    : { environment: "sandbox", mid: "196v4kx6frcy", host: "https://sandbox.pdp.gokwik.co" };
+const HOSTS = {
+    production: "https://pdp.gokwik.co",
+    sandbox: "https://sandbox.pdp.gokwik.co",
+};
+
+const environment = process.env.NEXT_PUBLIC_KWIKPASS_ENVIRONMENT;
+const CONFIG = {
+    environment,
+    mid: (process.env.NEXT_PUBLIC_KWIKPASS_MID).trim(),
+    host: HOSTS[environment],
+};
 
 const LOAD_TIMEOUT_MS = 10000;
 const UNAVAILABLE = "GoKwik Pass is unavailable right now. Please try again or use the WhatsApp OTP.";
@@ -23,11 +30,9 @@ export function loadKwikpass() {
             type: "merchantInfo",
             integrationType: "CUSTOM_HEADLESS",
         };
-        // GoKwik's script replaces this stub and sends the events queued in kpqueue.
         window.__KP_LOGIN_SDK_INSTANCE__ ??= {};
         window.__KP_LOGIN_SDK_INSTANCE__.logEvents ??= (event) => { (window.kpqueue ??= []).push(event) };
 
-        // GoKwik's sandbox build has no URL for its analytics script and loads "/undefined"; this marker makes it skip that.
         if (CONFIG.environment === "sandbox") {
             const marker = document.createElement("script");
             marker.type = "text/plain";

@@ -2,10 +2,8 @@
 const nextConfig = {
   reactStrictMode: true,
 
-  env: {
-    NEXT_PUBLIC_API_URL: (process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "").trim(),
-    API_URL: (process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "").trim(),
-  },
+  // NEXT_PUBLIC_API_URL comes from .env. Deployments that set API_URL instead still work.
+  env: process.env.API_URL ? { NEXT_PUBLIC_API_URL: process.env.API_URL.trim() } : {},
 
   outputFileTracingIncludes: {
     "/**": ["./public/hero/**/*", "./public/og-logo.png"],
