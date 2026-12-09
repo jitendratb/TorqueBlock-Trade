@@ -1,20 +1,21 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { StockHero, StockList } from "@/components/catalog";
+import { GoogleReviews, StockHero, StockList } from "@/components/catalog";
 import { getSettings } from "@/constants/site";
 import { readFilters, stockHref, toSearchIndex } from "@/lib/catalog.utils";
 import { getHeroImages } from "@/lib/heroImages";
 import { getStock } from "@/services/CatalogService";
-import { getGoogleRating } from "@/services/ReviewService";
+import { getGoogleReviews } from "@/services/ReviewService";
 
 export default async function HomePage({ searchParams }) {
     const filters = readFilters(new URLSearchParams(await searchParams));
     if (filters.query || filters.brand || filters.category) redirect(stockHref(filters));
 
     await connection();
-    const [stock, googleRating] = await Promise.all([getStock(), getGoogleRating()]);
+    const [stock, googleReviews] = await Promise.all([getStock(), getGoogleReviews()]);
     const settings = getSettings();
+    const googleRating = { rating: googleReviews.rating, count: googleReviews.count };
 
     return (
         <main className="bg-[#0B0F19]">
@@ -30,6 +31,7 @@ export default async function HomePage({ searchParams }) {
                     <StockList stock={stock} />
                 </Suspense>
             </section>
+            <GoogleReviews data={googleReviews} />
         </main>
     );
 }

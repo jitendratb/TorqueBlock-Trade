@@ -1,5 +1,6 @@
 export { default as BrandChips } from "./BrandChips";
 export { default as CategoryTyreCard } from "./CategoryTyreCard";
+export { default as GoogleReviews } from "./GoogleReviews";
 export { default as HeaderSearch } from "./HeaderSearch";
 export { default as HeroSearch } from "./HeroSearch";
 export { default as ProductCard } from "./ProductCard";
