@@ -34,7 +34,7 @@ function Stars({ className }) {
 // Desktop glass card (bottom-right of the hero) — the trade version of the website's rating card.
 export function TradeProofCard({ google, className }) {
     return (
-        <div className={clsx(GLASS, "flex w-fit items-center gap-5 rounded-2xl px-5 py-4 shadow-2xl shadow-black/30", className)}>
+        <div className={clsx(GLASS, "flex w-fit items-center gap-5 rounded-2xl px-5 py-4", className)}>
             <span aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-0 block h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
             <div className="leading-tight">
                 <p className="flex items-baseline gap-1.5 whitespace-nowrap text-lg font-black uppercase tracking-tight text-white">
@@ -72,7 +72,7 @@ export function TradeProofCard({ google, className }) {
 // Slim single-row version for phones/tablets; phones show the score only, with the count for screen readers.
 export function TradeProofPill({ google, className }) {
     return (
-        <div className={clsx(GLASS, "flex w-fit max-w-full items-center gap-2 rounded-full px-3 py-2 shadow-lg shadow-black/30 sm:gap-3 sm:px-4 sm:py-2.5", className)}>
+        <div className={clsx(GLASS, "flex w-fit max-w-full items-center gap-2 rounded-full px-3 py-2 sm:gap-3 sm:px-4 sm:py-2.5", className)}>
             <ProofHeadline countClassName="text-sm sm:text-base" className="text-[10px] tracking-[0.04em] text-white/80 min-[360px]:tracking-[0.08em] sm:text-[11px]" />
             {google && (
                 <>

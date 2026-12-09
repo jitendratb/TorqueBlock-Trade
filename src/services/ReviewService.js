@@ -7,7 +7,10 @@ const WIDGET_URL = WIDGET_ID && `https://cdn.trustindex.io/widgets/${WIDGET_ID.s
 class ReviewService {
     // Live Google rating and review count, refreshed hourly; null when unavailable so the hero hides the rating.
     static getGoogleRating = cache(async () => {
-        if (!WIDGET_URL) return null;
+        if (!WIDGET_URL) {
+            console.warn("[reviews] NEXT_PUBLIC_TRUSTINDEX_WIDGET_ID is not set in .env; Google rating hidden.");
+            return null;
+        }
         try {
             const res = await fetch(WIDGET_URL, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(3000) });
             if (!res.ok) return null;
