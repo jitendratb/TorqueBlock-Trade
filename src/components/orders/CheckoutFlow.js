@@ -10,10 +10,6 @@ export default function CheckoutFlow({ checkout, onClose }) {
         items,
         lines,
         totals,
-        creditTotals,
-        coupon,
-        couponSavings,
-        setCoupon,
         gstRate,
         isApproved,
         account,
@@ -59,9 +55,8 @@ export default function CheckoutFlow({ checkout, onClose }) {
                 totals={totals}
                 gstRate={gstRate}
                 isApproved={isApproved}
-                coupon={coupon}
-                couponSavings={couponSavings}
-                onCoupon={setCoupon}
+                billing={billing}
+                billingReady={billingReady}
                 onRemove={remove}
                 onQuantity={setQuantity}
                 showCredit={Boolean(account?.canOrderOnCredit)}
@@ -69,6 +64,7 @@ export default function CheckoutFlow({ checkout, onClose }) {
                 sending={sending}
                 onPayOnline={payOnline}
                 onCredit={goToCredit}
+                onClose={onClose}
             />
         );
     }
@@ -77,9 +73,8 @@ export default function CheckoutFlow({ checkout, onClose }) {
         <CreditStep
             billing={billing}
             billingReady={billingReady}
-            totals={creditTotals}
+            totals={totals}
             gstRate={gstRate}
-            coupon={coupon}
             creditUsable={creditUsable}
             account={account}
             branchId={branchId}

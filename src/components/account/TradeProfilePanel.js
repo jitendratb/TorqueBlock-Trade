@@ -5,9 +5,9 @@ import clsx from "clsx";
 import { FiEdit2, FiSave } from "react-icons/fi";
 import { Button, DetailList, FormActions, FormError, FormFields, Notice, PanelHeader } from "@/components/ui";
 import { ACCOUNT_FIELDS, DETAILS_FIELDS } from "@/constants/forms";
-import useAsyncAction from "@/hooks/useAsyncAction";
-import useForm from "@/hooks/useForm";
-import useIsTradeVerified from "@/hooks/useIsTradeVerified";
+import { useAsyncAction } from "@/hooks/useAsyncAction";
+import { useForm } from "@/hooks/useForm";
+import { useIsTradeVerified } from "@/hooks/useIsTradeVerified";
 import { accountToForm, formatAddress, profileToBilling } from "@/lib/formHelpers";
 import { updateBusinessAccount } from "@/services/AccountService";
 import { useAccountStore, selectIsOwner } from "@/store/accountStore";
@@ -38,7 +38,7 @@ function DetailsForm({ onDone }) {
     return (
         <form onSubmit={submit} className="space-y-4">
             <FormFields fields={DETAILS_FIELDS} values={values} errors={errors} onChange={onChange} idPrefix="profile-" />
-            <Notice>This address is used for Pay on Credit orders. For online payments you choose the address in GoKwik.</Notice>
+            <Notice>This address is used for billing and delivery on all your orders.</Notice>
             <FormError>{error}</FormError>
             <FormActions onCancel={onDone} busy={busy} submitLabel="Save Details" icon={<FiSave />} />
         </form>

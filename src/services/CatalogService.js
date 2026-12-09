@@ -64,12 +64,14 @@ class CatalogService {
         }
     });
 
+    // Live (uncached) stock check used right before an order is placed.
     static fetchOutOfStockIds = async () => {
         const { data } = await api.get("/trade/stock", { silent: true });
-        return new Set(data.products.flatMap((p) => p.sizes).filter((s) => s.availability === "out_of_stock").map((s) => String(s.id)));
+        const sizes = (data?.products || []).flatMap((p) => p.sizes || []);
+        return new Set(sizes.filter((s) => s.availability === "out_of_stock").map((s) => String(s.id)));
     };
 
-    static fetchTradePrices =async () => (await api.get("/trade/prices")).data;
+    static fetchTradePrices = async () => (await api.get("/trade/prices")).data;
 
     // Family details for a tyre page, cached in the browser and de-duplicated while in flight.
     static fetchProductFamily(identifier) {

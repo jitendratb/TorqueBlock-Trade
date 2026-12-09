@@ -1,21 +1,17 @@
-import { siteUrl } from "@/api";
+// Public site URL, from .env.
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "").trim().replace(/\/+$/, "");
 import { POLICIES } from "./policies";
 
-// Static business info for the trade portal. URLs and environment configuration live in src/api/index.js.
+// Static business info for the trade portal.
 export const TRADE_SETTINGS = {
     companyName: "Torque Block",
-    siteUrl,
+    siteUrl: SITE_URL,
     tagline: "Trade supply of premium & value performance motorcycle tyres, delivered across India.",
     contact: {
         // Production WhatsApp & Phone:
-        // phone: "+916366625625",
-        // phoneDisplay: "+91 6366 625 625",
-        // whatsapp: "916366625625",
-
-        // Testing WhatsApp & Phone:
-        phone: "+916366223601",
-        phoneDisplay: "+91 6366 223 601",
-        whatsapp: "916366223601",
+        phone: "+916366625625",
+        phoneDisplay: "+91 6366 625 625",
+        whatsapp: "916366625625",
         email: "ops@torqueblock.com",
         whatsappMessage: "Hi Torque Block! I'm a trade customer and want to check stock and place an order.",
     },

@@ -3,7 +3,7 @@
 import { Suspense } from "react";
 import { FaWhatsapp } from "react-icons/fa";
 import { FiCheckCircle, FiClock, FiEdit2 } from "react-icons/fi";
-import { Button, Card, ErrorState, LoadingState } from "@/components/ui";
+import { Button, Card, ErrorState, LoadingState, StatusHeader } from "@/components/ui";
 import { useSettings } from "@/context/SettingsContext";
 import { useIsMounted } from "@/hooks/useIsMounted";
 import { whatsappLink } from "@/lib/format";
@@ -37,15 +37,9 @@ function StatusPanel({ profile }) {
 
     return (
         <div className="space-y-6 text-center py-2">
-            <Icon className={`mx-auto text-6xl ${view.tone}`} />
-            <div>
-                <h2 className="text-xl sm:text-2xl font-black uppercase tracking-wide text-white">
-                    {view.title}
-                </h2>
-                <p className="mx-auto mt-2 max-w-md text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                    {view.text}
-                </p>
-            </div>
+            <StatusHeader icon={<Icon aria-hidden="true" className={`mx-auto mb-4 text-6xl ${view.tone}`} />} title={view.title}>
+                {view.text}
+            </StatusHeader>
             <dl className="grid grid-cols-1 gap-2.5 rounded-2xl border border-white/10 bg-[#2D323B] p-4 text-left text-xs sm:text-sm sm:grid-cols-2">
                 {[
                     ["Business", address.businessName],

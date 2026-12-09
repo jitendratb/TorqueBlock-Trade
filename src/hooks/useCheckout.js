@@ -3,9 +3,9 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { BILLING_FIELDS } from "@/constants/forms";
 import { useSettings } from "@/context/SettingsContext";
-import { getCouponSavings } from "@/lib/coupon";
 import { splitGst } from "@/lib/format";
 import { profileToBilling } from "@/lib/formHelpers";
+import { CREDIT_PAYMENT, ONLINE_PAYMENT } from "@/lib/orders";
 import { useAccountStore, selectCanUseCredit, selectLockedBranch } from "@/store/accountStore";
 import { useAuthStore, selectIsApproved } from "@/store/authStore";
 import { useCatalogStore } from "@/store/catalogStore";
@@ -16,7 +16,7 @@ import { usePlaceOrder } from "./usePlaceOrder";
 export function useCheckout({ active = true, onOrderComplete } = {}) {
     const { gstRate } = useSettings();
 
-    const { items, coupon, setCoupon, setQuantity, remove, clear } = useOrderListStore();
+    const { items, setQuantity, remove, clear } = useOrderListStore();
     const token = useAuthStore((s) => s.token);
     const isApproved = useAuthStore(selectIsApproved);
     const profile = useAuthStore((s) => s.profile);
@@ -25,6 +25,7 @@ export function useCheckout({ active = true, onOrderComplete } = {}) {
     const pricesStatus = useCatalogStore((s) => s.status);
     const loadTradePrices = useCatalogStore((s) => s.loadTradePrices);
     const loginOpen = useUiStore((s) => s.loginOpen);
+    const notify = useUiStore((s) => s.notify);
 
     const account = useAccountStore((s) => s.account);
     const accountStatus = useAccountStore((s) => s.accountStatus);
@@ -53,14 +54,11 @@ export function useCheckout({ active = true, onOrderComplete } = {}) {
     const units = lines.reduce((sum, l) => sum + l.quantity, 0);
 
     const creditUsable = canUseCredit && (account?.availableCredit || 0) >= total;
-    const couponSavings = getCouponSavings(lines, coupon);
-    const withCoupon = (discount) => ({ subtotal: total, discount, total: total - discount, ...splitGst(total - discount, gstRate) });
-    const totals = withCoupon(couponSavings);
-    const creditTotals = withCoupon(0);
+    const totals = { total, ...splitGst(total, gstRate) };
     const branchId = lockedBranch?.id || branchChoice || account?.branches?.[0]?.id || null;
     const currentStep = items.length && account ? step : "items";
 
-    // Credit orders never open GoKwik, so they use the business address ahead of any delivery address GoKwik saved.
+    // Both online and credit orders bill and deliver to the saved business address.
     const savedAddress = profile?.address?.id || !account?.billingAddress?.addressLine1 ? profile?.address : account.billingAddress;
     const billing = profileToBilling({ ...profile, address: savedAddress }, account);
     const billingReady = BILLING_FIELDS.every((field) => !field.required || billing[field.name]);
@@ -70,11 +68,15 @@ export function useCheckout({ active = true, onOrderComplete } = {}) {
     };
 
     const pay = async (isCredit) => {
-        if (sending || (isCredit && (!creditUsable || !billingReady))) return;
+        if (sending || (isCredit && !creditUsable) || !ensureCanOrder()) return;
+        if (!billingReady) {
+            notify("error", "Add your business address in My Account before placing an order.");
+            return;
+        }
         setSending(true);
         let order;
         try {
-            order = await placeOrder(lines, billing, isCredit ? "Pay on Credit" : "GoKwik", branchId, isCredit ? undefined : coupon?._id);
+            order = await placeOrder(lines, billing, isCredit ? CREDIT_PAYMENT : ONLINE_PAYMENT, branchId);
         } finally {
             setSending(false);
         }
@@ -82,10 +84,10 @@ export function useCheckout({ active = true, onOrderComplete } = {}) {
 
         setConfirmedOrder({
             ...order,
-            paymentMethod: isCredit ? "Pay on Credit" : "GoKwik",
+            paymentMethod: isCredit ? CREDIT_PAYMENT : ONLINE_PAYMENT,
             creditDays: account?.creditDays,
-            paidAmount: order.paidAmount ?? (isCredit ? creditTotals : totals).total,
-            billingAddress: isCredit ? billing : order.billingAddress,
+            paidAmount: order.paidAmount ?? totals.total,
+            billingAddress: billing,
             items: lines,
         });
         clear();
@@ -123,10 +125,6 @@ export function useCheckout({ active = true, onOrderComplete } = {}) {
         total,
         units,
         totals,
-        creditTotals,
-        coupon,
-        couponSavings,
-        setCoupon,
         gstRate,
         isApproved,
         account,

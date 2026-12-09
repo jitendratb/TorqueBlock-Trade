@@ -1,5 +1,5 @@
 import { ADDRESS_KEYS } from "@/constants/forms";
-import { validate } from "@/lib/validation";
+import { digitsOnly, validate } from "@/lib/validation";
 
 const pick = (source = {}, keys) => Object.fromEntries(keys.map((key) => [key, source?.[key] || ""]));
 
@@ -15,7 +15,7 @@ export const profileToBilling = (profile, account) => {
     return {
         businessName: address.businessName || account?.businessName || "",
         contactName: address.contactName || profile?.name || "",
-        phone: String(address.phone || profile?.phone || "").replace(/\D/g, "").slice(-10),
+        phone: digitsOnly(address.phone || profile?.phone).slice(-10),
         email: address.email || profile?.email || "",
         gstin: address.gstin || account?.gstin || profile?.gstin || "",
         ...pick(address, ADDRESS_KEYS),

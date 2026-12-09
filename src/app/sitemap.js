@@ -1,10 +1,10 @@
-import { siteUrl } from "@/api";
+import { SITE_URL } from "@/constants/site";
 import { POLICIES } from "@/constants/policies";
 import { tyreHref } from "@/lib/catalog.utils";
 import { getStock } from "@/services/CatalogService";
 
 const entry = (path, changeFrequency, priority, lastModified) => ({
-    url: `${siteUrl}${path}`,
+    url: `${SITE_URL}${path}`,
     lastModified,
     changeFrequency,
     priority,

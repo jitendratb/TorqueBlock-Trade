@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { Breadcrumbs, Card } from "@/components/ui";
 import { DEFAULT_POLICY, POLICIES, findPolicy } from "@/constants/policies";
-import PrivacyPolicyContent from "./privacy";
-import ReturnPolicyContent from "./return";
-import ShippingPolicyContent from "./shipping";
-import TermsPolicyContent from "./terms";
+import PrivacyPolicyContent from "./PrivacyPolicy";
+import ReturnPolicyContent from "./ReturnPolicy";
+import ShippingPolicyContent from "./ShippingPolicy";
+import TermsPolicyContent from "./TermsPolicy";
 
 // Page body for each policy; titles, labels and routes come from constants/policies.
 const CONTENT = {
@@ -14,7 +14,7 @@ const CONTENT = {
     "policy-privacy": PrivacyPolicyContent,
 };
 
-export default function SupportAndPolicyClient({ activeSlug = DEFAULT_POLICY.slug }) {
+export default function SupportPolicies({ activeSlug = DEFAULT_POLICY.slug }) {
     const activePolicy = findPolicy(activeSlug) || DEFAULT_POLICY;
     const ActiveComponent = CONTENT[activePolicy.slug];
     const [headingStart, headingAccent] = activePolicy.heading;

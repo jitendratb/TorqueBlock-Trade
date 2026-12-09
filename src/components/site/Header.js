@@ -3,20 +3,22 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { FaWhatsapp } from "react-icons/fa";
-import { FiCreditCard, FiFileText, FiHome, FiLayers, FiLogOut, FiPackage, FiSearch, FiTruck, FiUser } from "react-icons/fi";
+import { FiBriefcase, FiCreditCard, FiFileText, FiHome, FiLayers, FiLogOut, FiPackage, FiSearch, FiTruck, FiUser } from "react-icons/fi";
 import { IoMdMenu } from "react-icons/io";
 import { IoCartOutline } from "react-icons/io5";
 import clsx from "clsx";
+// Direct file imports (not the folder index): site ↔ orders ↔ catalog indexes would import each other in a loop.
 import HeaderSearch from "@/components/catalog/HeaderSearch";
-import { Button, Drawer, ListButton } from "@/components/ui";
 import { CartCountBadge } from "@/components/orders/CartTitle";
-import BrandLockup from "./BrandLockup";
+import { Button, Drawer, ListButton, SectionLabel } from "@/components/ui";
 import { POLICIES } from "@/constants/policies";
 import { useSettings } from "@/context/SettingsContext";
+import { brandNames } from "@/lib/catalog.utils";
 import { whatsappLink } from "@/lib/format";
 import { useAuthStore } from "@/store/authStore";
 import { selectUnits, useOrderListStore } from "@/store/orderStore";
 import { useUiStore } from "@/store/uiStore";
+import BrandLockup from "./BrandLockup";
 
 const PORTAL_NAV = [
     { label: "Home", path: "/", Icon: FiHome },
@@ -32,16 +34,10 @@ const TRADE_SERVICES = [
     { title: "Order Tracking", path: "/orders", requireAuth: true, Icon: FiTruck },
 ];
 
-const EXPERT_WHATSAPP_MESSAGE = "Hi Torque Block! I'd like to talk to a tyre expert about trade requirements and stock availability.";
+// Login / Register / Cart in the bar: same height, padding and weight (hidden on phones, where the menu has them).
+const HEADER_ACTION = "hidden md:inline-flex shrink-0 !font-semibold md:px-3 lg:px-4";
 
-function SectionLabel({ children }) {
-    return (
-        <p className="mb-3 flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.2em] text-[#FF5B26]">
-            {children}
-            <span aria-hidden="true" className="h-px flex-1 bg-white/10" />
-        </p>
-    );
-}
+const EXPERT_WHATSAPP_MESSAGE ="Hi Torque Block! I'd like to talk to a tyre expert about trade requirements and stock availability.";
 
 export default function Header({ searchIndex = [], brands = [] }) {
     const pathname = usePathname();
@@ -56,7 +52,7 @@ export default function Header({ searchIndex = [], brands = [] }) {
     const setOrderListOpen = useUiStore((s) => s.setOrderListOpen);
     const [scrolled, setScrolled] = useState(false);
 
-    const brandExamples = brands.map((b) => (typeof b === "string" ? b : b?.name)).filter(Boolean);
+    const brandExamples = brandNames(brands);
     // Same behaviour as www.torqueblock.com: hidden at the top of Home (where HeroSearch lives),
     // smoothly revealed on scroll and always visible on every inner page.
     const showSearch = pathname !== "/" || scrolled;
@@ -112,26 +108,24 @@ export default function Header({ searchIndex = [], brands = [] }) {
                         {!token && (
                             <>
                                 <Button
-                                    variant="glass"
+                                    variant="header"
                                     size="md"
                                     uppercase={false}
                                     onClick={() => openLogin()}
-                                    icon={<FiUser className="text-zinc-300" />}
-                                    className="hidden md:inline-flex shrink-0 md:px-3 lg:px-4"
+                                    icon={<FiUser className="text-base text-orange-400" />}
+                                    className={HEADER_ACTION}
                                 >
-                                    <span className="hidden lg:inline">Business Login</span>
-                                    <span className="lg:hidden">Login</span>
+                                    Login
                                 </Button>
                                 <Button
                                     href="/register"
-                                    variant="primary"
+                                    variant="header-cta"
                                     size="md"
                                     uppercase={false}
-                                    icon={<FiFileText />}
-                                    className="hidden md:inline-flex shrink-0 md:px-3 lg:px-4"
+                                    icon={<FiBriefcase className="text-base" />}
+                                    className={HEADER_ACTION}
                                 >
-                                    <span className="hidden xl:inline">Register Your Business</span>
-                                    <span className="xl:hidden">Register</span>
+                                    Register
                                 </Button>
                             </>
                         )}
@@ -140,14 +134,17 @@ export default function Header({ searchIndex = [], brands = [] }) {
                             variant="header"
                             size="md"
                             uppercase={false}
-                            aria-label="Open cart"
+                            aria-label={units > 0 ? `Open cart, ${units} item${units === 1 ? "" : "s"}` : "Open cart"}
                             onClick={() => setOrderListOpen(true)}
                             icon={<IoCartOutline className="text-xl" />}
-                            className="relative hidden md:inline-flex shrink-0 px-3.5 lg:px-4"
+                            className={clsx(HEADER_ACTION, "relative")}
                             badge={
                                 units > 0 ? (
-                                    <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-orange-500 text-[10px] font-bold text-white shadow-lg">
-                                        {units}
+                                    <span
+                                        aria-hidden="true"
+                                        className="absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-bold leading-none text-white tabular-nums shadow-md ring-2 ring-[#1a1d23]"
+                                    >
+                                        {units > 99 ? "99+" : units}
                                     </span>
                                 ) : null
                             }
@@ -173,7 +170,6 @@ export default function Header({ searchIndex = [], brands = [] }) {
                 open={menuOpen}
                 onClose={closeMenu}
                 label="Menu"
-                className="w-full sm:max-w-[360px]"
                 header={<BrandLockup name={settings.companyName} href={null} />}
             >
                 <div className="flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-5">
@@ -253,7 +249,7 @@ export default function Header({ searchIndex = [], brands = [] }) {
                             <Button variant="subtle" size="lg" uppercase={false} full icon={<FiUser className="text-orange-400" />} onClick={() => openLogin()}>
                                 Login
                             </Button>
-                            <Button href="/register" variant="primary" size="lg" uppercase={false} full icon={<FiFileText />} onClick={closeMenu}>
+                            <Button href="/register" variant="primary" size="lg" uppercase={false} full icon={<FiBriefcase />} onClick={closeMenu}>
                                 Register
                             </Button>
                         </div>

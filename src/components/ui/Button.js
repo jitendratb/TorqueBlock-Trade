@@ -20,8 +20,10 @@ const VARIANTS = {
     muted: "border border-white/10 bg-white/[0.04] text-zinc-400 hover:border-orange-500/30 hover:bg-orange-500/10 hover:text-orange-400",
     "muted-danger": "border border-white/10 bg-white/[0.04] text-zinc-400 hover:border-red-500/30 hover:bg-red-500/10 hover:text-red-400",
     danger: "bg-red-600 text-white hover:bg-red-500 shadow-sm shadow-red-600/20",
-    // Header bar controls (cart / menu) — same look as the main website header.
-    header: "!h-10 !min-h-10 !rounded-xl border border-gray-400 bg-white/10 text-white hover:bg-white/20",
+    // Header bar controls (login / cart / menu): transparent with an outline, like the main website header.
+    header: "!h-10 !min-h-10 !rounded-xl border border-white/30 bg-transparent text-white hover:border-white/50 hover:bg-white/10",
+    // Header call to action (register): the main website orange (orange-500), same height as `header`.
+    "header-cta": "!h-10 !min-h-10 !rounded-xl bg-orange-500 text-white shadow-lg shadow-orange-500/20 hover:bg-orange-600",
     // Dark round controls laid over images (carousel arrows, close preview).
     overlay: "border border-white/20 bg-black/75 text-white backdrop-blur-sm shadow-md hover:border-orange-500 hover:text-orange-400",
 };
@@ -63,7 +65,7 @@ const TEXT_SIZES = {
  * (external http(s) links open in a new tab), otherwise a <button>.
  *
  * @param variant  primary | brand | gradient | secondary | outline | ghost | glass |
- *                 soft | subtle | muted | muted-danger | danger | header | overlay | link | text
+ *                 soft | subtle | muted | muted-danger | danger | header | header-cta | overlay | link | text
  * @param size     xs | sm | md | lg
  * @param iconOnly square button that shows only `icon` (pass an aria-label)
  * @param pill     fully rounded corners

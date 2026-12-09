@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import SupportAndPolicyClient from "@/components/support/SupportAndPolicyClient";
+import { SupportPolicies } from "@/components/support";
 import { POLICIES, findPolicy, normalizePolicySlug } from "@/constants/policies";
 
 export function generateStaticParams() {
@@ -16,5 +16,5 @@ export default async function PolicyDetailPage({ params }) {
     const policy = findPolicy(normalizePolicySlug(slug));
     if (!policy) notFound();
 
-    return <SupportAndPolicyClient activeSlug={policy.slug} />;
+    return <SupportPolicies activeSlug={policy.slug} />;
 }

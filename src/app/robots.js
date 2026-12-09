@@ -1,4 +1,4 @@
-import { siteUrl } from "@/api";
+import { SITE_URL } from "@/constants/site";
 
 export default function robots() {
     return {
@@ -7,7 +7,7 @@ export default function robots() {
             allow: "/",
             disallow: ["/cart", "/orders", "/account"],
         },
-        sitemap: `${siteUrl}/sitemap.xml`,
+        sitemap: `${SITE_URL}/sitemap.xml`,
     };
 }
 

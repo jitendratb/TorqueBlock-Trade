@@ -5,14 +5,15 @@ import { FaArrowRightLong } from "react-icons/fa6";
 import { FiCreditCard, FiLock } from "react-icons/fi";
 import { Button } from "@/components/ui";
 import CartLineItem from "./CartLineItem";
-import CouponSection from "./CouponSection";
+import { CreditAddress } from "./CreditStep";
 import OrderSummary from "./OrderSummary";
 
 function CheckoutButton({ sending, onClick }) {
     return (
         <Button
-            variant="gradient"
-            size="md"
+            variant="primary"
+            size="lg"
+            uppercase={false}
             full
             loading={sending}
             loadingText="Opening Checkout"
@@ -52,7 +53,7 @@ function PayButtons({ creditUsable, sending, onPayOnline, onCredit }) {
                     onClick={onPayOnline}
                     className="!px-2 max-[359px]:!text-xs"
                 >
-                    Pay via GoKwik
+                    Pay Online
                 </Button>
             </div>
             {!creditUsable && (
@@ -67,9 +68,8 @@ export default function ItemsStep({
     totals,
     gstRate,
     isApproved,
-    coupon,
-    couponSavings,
-    onCoupon,
+    billing,
+    billingReady,
     onRemove,
     onQuantity,
     showCredit,
@@ -77,19 +77,22 @@ export default function ItemsStep({
     sending,
     onPayOnline,
     onCredit,
+    onClose,
 }) {
     return (
         <>
-            <div className="custom-scroll min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
+            <div className="custom-scroll min-h-0 flex-1 space-y-2.5 overflow-y-auto p-4">
                 {lines.map((line) => (
                     <CartLineItem key={line.id} line={line} onQuantity={onQuantity} onRemove={onRemove} />
                 ))}
             </div>
 
-            <footer className="shrink-0 space-y-3 border-t border-white/[0.06] px-4 py-3">
+            <footer className="shrink-0 space-y-3 border-t border-white/[0.06] p-4">
                 {isApproved ? (
                     <>
-                        <CouponSection coupon={coupon} savings={couponSavings} onCoupon={onCoupon} />
+                        <div className="text-[11px]">
+                            <CreditAddress billing={billing} ready={billingReady} onClose={onClose} />
+                        </div>
                         <OrderSummary totals={totals} gstRate={gstRate} />
                         {showCredit ? (
                             <PayButtons creditUsable={creditUsable} sending={sending} onPayOnline={onPayOnline} onCredit={onCredit} />
@@ -97,7 +100,7 @@ export default function ItemsStep({
                             <CheckoutButton sending={sending} onClick={onPayOnline} />
                         )}
                         <p className="flex items-center justify-center gap-1 text-[11px] text-emerald-400">
-                            <FiLock aria-hidden="true" /> Secure checkout with GoKwik Pass
+                            <FiLock aria-hidden="true" /> Secure checkout with Razorpay
                         </p>
                     </>
                 ) : (

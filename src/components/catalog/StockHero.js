@@ -1,6 +1,6 @@
 import { BsShop } from "react-icons/bs";
 import { FiChevronDown } from "react-icons/fi";
-import { MdTwoWheeler } from "react-icons/md";
+import { brandNames } from "@/lib/catalog.utils";
 import HeroSearch from "./HeroSearch";
 import HeroSlides from "./HeroSlides";
 import BrandChips from "./BrandChips";
@@ -9,7 +9,7 @@ import { TradeProofCard, TradeProofPill } from "./TradeProof";
 
 // Home hero — same structure as the website hero (copy + proof card on top, search + trust bar below), trade content.
 export default function StockHero({ heroImages = [], companyName = "Torque Block", brands = [], searchIndex = [], googleRating = null, titleAs: Title = "h1" }) {
-    const brandExamples = brands.map((b) => b?.name).filter(Boolean);
+    const brandExamples = brandNames(brands);
 
     return (
         <section aria-label="Trade portal hero" className="relative z-30 flex min-h-[calc(100svh-4rem-env(safe-area-inset-bottom))] md:min-h-svh flex-col bg-[#0B0F19] pt-20 sm:pt-24 lg:pt-28">

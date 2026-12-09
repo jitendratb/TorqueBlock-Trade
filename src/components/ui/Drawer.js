@@ -19,20 +19,13 @@ export function CloseButton({ onClick, className, ariaLabel = "Close" }) {
     );
 }
 
-/**
- * Enterprise Reusable Drawer Component
- * - Manages Escape key navigation
- * - Body scroll locking during open state
- * - Smooth CSS animations
- * - Accessible ARIA attributes
- */
 export default function Drawer({
     open,
     onClose,
     label = "Navigation drawer",
     header,
     children,
-    className = "w-full sm:max-w-md"
+    className = "w-full sm:max-w-[360px]"
 }) {
     useEffect(() => {
         if (!open) return;

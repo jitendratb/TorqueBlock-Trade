@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { FiCheckCircle, FiCopy, FiCheck, FiArrowRight, FiPackage, FiShield } from "react-icons/fi";
 import { Button, Logo, Modal } from "@/components/ui";
-import { formatINR } from "@/lib/format";
+import { copyText } from "@/lib/clipboard";
+import { formatINR, formatOrderId } from "@/lib/format";
+import { CREDIT_PAYMENT, isCreditPayment } from "@/lib/orders";
 
 // The card must fit the screen without scrolling, so a long order is cut short here.
 const MAX_ITEMS = 2;
@@ -14,16 +16,16 @@ export default function OrderSuccessModal({ open, onClose, order }) {
     if (!order) return null;
 
     const orderId = String(order._id || order.id || "").toUpperCase();
-    const displayId = orderId ? `#TB-${orderId.slice(-6)}` : "#TB-ORDER";
+    const displayId = orderId ? `#${formatOrderId(orderId)}` : "#TB-ORDER";
     const paymentId = order.paymentId || order.transactionId || "";
     const totalAmount = order.paidAmount || order.total || order.amount || 0;
     const address = order.billingAddress || order.address || {};
     const items = order.items || [];
+    const isCredit = isCreditPayment(order.paymentMethod);
     const hiddenItems = items.length - MAX_ITEMS;
 
-    const handleCopy = () => {
-        if (!orderId) return;
-        navigator.clipboard?.writeText(orderId);
+    const handleCopy = async () => {
+        if (!(await copyText(orderId))) return;
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
     };
@@ -49,14 +51,14 @@ export default function OrderSuccessModal({ open, onClose, order }) {
 
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-black uppercase tracking-wider bg-orange-500/10 border border-orange-500/30 text-orange-400 mb-1.5">
                     <FiCheckCircle className="text-orange-500 text-xs" />
-                    {order.paymentMethod?.toLowerCase().includes("credit") ? `Approved Pay on Credit · Net ${order.creditDays || " "} Days` : "Payment Verified · Trade Order Placed"}
+                    {isCredit ? `Approved Pay on Credit · Net ${order.creditDays || " "} Days` : "Payment Verified · Trade Order Placed"}
                 </span>
 
                 <h2 className="text-xl sm:text-2xl compact:text-xl font-black text-white tracking-tight font-display">
                     Order <span className="text-orange-500">Confirmed!</span>
                 </h2>
                 <p className="mt-1 text-xs leading-normal text-zinc-300 max-w-sm font-sans compact:hidden">
-                    {order.paymentMethod?.toLowerCase().includes("credit")
+                    {isCredit
                         ? "Your order has been placed on credit and charged to your approved company credit limit. Our warehouse team is preparing your tyres for dispatch."
                         : "Your trade tyre order has been successfully placed. Our dispatch team is queuing your tyres from the hub."}
                 </p>
@@ -82,7 +84,7 @@ export default function OrderSuccessModal({ open, onClose, order }) {
                         </div>
                         <div className="text-right">
                             <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400">
-                                {order.paymentMethod?.toLowerCase().includes("credit")
+                                {isCredit
                                     ? "Credit Invoiced"
                                     : "Amount Paid"}
                             </p>
@@ -95,20 +97,20 @@ export default function OrderSuccessModal({ open, onClose, order }) {
                     <div className="flex items-center justify-between gap-3 text-xs">
                         <span className="text-zinc-300 font-medium">Payment Method:</span>
                         <span className="font-bold text-orange-400">
-                            {order.paymentMethod?.toLowerCase().includes("credit")
-                                ? "Pay on Credit"
-                                : "GoKwik Online"}
+                            {isCredit
+                                ? CREDIT_PAYMENT
+                                : "Razorpay Online"}
                         </span>
                     </div>
 
-                    {order.paymentMethod?.toLowerCase().includes("credit") ? (
+                    {isCredit ? (
                         <div className="text-xs flex items-center justify-between gap-3 text-amber-400 font-medium">
                             <span>Payment Terms:</span>
                             <span className="font-bold">Net {order.creditDays || 30} Days (Pay on Credit)</span>
                         </div>
                     ) : paymentId ? (
                         <div className="text-xs flex items-center justify-between gap-3 text-zinc-300">
-                            <span>Payment ID (GoKwik):</span>
+                            <span>Payment ID (Razorpay):</span>
                             <span className="font-mono text-[11px] min-w-0 truncate text-white font-semibold">
                                 {paymentId}
                             </span>

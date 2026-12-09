@@ -1,3 +1,4 @@
+import Script from "next/script";
 import { LoginModal } from "@/components/auth";
 import { OrderDrawer, PaymentVerifying } from "@/components/orders";
 import { Footer, Header, MobileTabBar } from "@/components/site";
@@ -52,6 +53,11 @@ export default async function RootLayout({ children }) {
         <html lang="en" className="h-full antialiased" suppressHydrationWarning>
             {/* Browser extensions (e.g. ColorZilla's cz-shortcut-listen) inject attributes here before React hydrates */}
             <body className="min-h-full flex flex-col bg-[#0B0F19]" suppressHydrationWarning>
+                <Script
+                    id="razorpay-checkout-script"
+                    src="https://checkout.razorpay.com/v1/checkout.js"
+                    strategy="lazyOnload"
+                />
                 <AppProviders settings={settings}>
                     <Header searchIndex={toSearchIndex(stock.products)} brands={stock.brands} />
                     <div className="flex-1">{children}</div>

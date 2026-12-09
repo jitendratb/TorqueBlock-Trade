@@ -1,5 +1,5 @@
-import PageHero from "@/components/site/PageHero";
-import TradeRegistration from "@/components/register/TradeRegistration";
+import { TradeRegistration } from "@/components/register";
+import { PageHero } from "@/components/site";
 
 export const dynamic = "force-dynamic";
 

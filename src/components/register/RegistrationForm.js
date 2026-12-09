@@ -4,13 +4,13 @@ import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { FaWhatsapp } from "react-icons/fa";
 import { FiCheckCircle } from "react-icons/fi";
-import { Button, Checkbox, FormError, FormFields } from "@/components/ui";
+import { Button, Checkbox, FormError, FormFields, StatusHeader } from "@/components/ui";
 import { OtpStep } from "@/components/auth";
 import { ADDRESS_FIELDS, REGISTRATION_FIELDS } from "@/constants/forms";
 import { useSettings } from "@/context/SettingsContext";
-import useAsyncAction from "@/hooks/useAsyncAction";
+import { useAsyncAction } from "@/hooks/useAsyncAction";
 import { useCountdown } from "@/hooks/useCountdown";
-import useForm from "@/hooks/useForm";
+import { useForm } from "@/hooks/useForm";
 import { whatsappLink } from "@/lib/format";
 import { digitsOnly, validate } from "@/lib/validation";
 import { registerBusinessAccount, verifyRegistrationOtp } from "@/services/AccountService";
@@ -104,21 +104,15 @@ export default function RegistrationForm() {
         );
         return (
             <div className="space-y-6 text-center py-4">
-                <FiCheckCircle className="mx-auto text-6xl text-emerald-400" />
-                <div className="space-y-2">
-                    <h2 className="text-xl sm:text-2xl font-black uppercase tracking-wide text-white">
-                        BUSINESS REGISTERED SUCCESSFULLY
-                    </h2>
-                    <p className="mx-auto max-w-md text-xs sm:text-sm text-zinc-300 leading-relaxed">
-                        {registered.businessName ? (
-                            <strong className="text-white">{registered.businessName}</strong>
-                        ) : (
-                            "Your business"
-                        )}{" "}
-                        is registered and awaiting approval by our trade team. Once approved, you can log in with{" "}
-                        <span className="font-bold text-[#F59E0B]">+91 {phone}</span>.
-                    </p>
-                </div>
+                <StatusHeader icon={<FiCheckCircle aria-hidden="true" className="mx-auto mb-4 text-6xl text-emerald-400" />} title="Business Registered Successfully">
+                    {registered.businessName ? (
+                        <strong className="text-white">{registered.businessName}</strong>
+                    ) : (
+                        "Your business"
+                    )}{" "}
+                    is registered and awaiting approval by our trade team. Once approved, you can log in with{" "}
+                    <span className="font-bold text-[#F59E0B]">+91 {phone}</span>.
+                </StatusHeader>
                 <div className="flex flex-col justify-center gap-3 sm:flex-row pt-2">
                     {approvalLink && (
                         <Button

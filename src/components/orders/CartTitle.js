@@ -16,7 +16,7 @@ export function CartCountBadge({ units = 0, className }) {
     );
 }
 
-// "Shopping Cart" heading + item count — used by the cart drawer and the /cart page.
+// "Shopping Cart" heading + item count for the /cart page.
 export default function CartTitle({ units = 0, as: Tag = "h2", className = "text-xs" }) {
     return (
         <div className="flex items-center gap-2">

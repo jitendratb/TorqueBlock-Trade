@@ -1,13 +1,22 @@
-
+// API layer: HTTP client, auth session and error shape. Import from "@/api".
 import axios from "axios";
 
-const API_URL = "https://api.torqueblock.com/api/v1";
+// ---------------------------------------------------------------------------
+// Config (from .env)
+// ---------------------------------------------------------------------------
 
-const trimUrl = (url = "") => url.trim().replace(/\/+$/, "");
-export const baseURL = trimUrl(process.env.NEXT_PUBLIC_API_URL || API_URL);
-export const siteUrl = trimUrl(process.env.NEXT_PUBLIC_SITE_URL || "https://trade.torqueblock.com");
+export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "").trim().replace(/\/+$/, "");
 
-export const API_TIMEOUT = 15000;
+if (!API_BASE_URL) {
+    console.error("[api] NEXT_PUBLIC_API_URL is not set in .env");
+}
+
+const API_TIMEOUT_MS = 15000;
+const AUTH_ROUTE = /^(auth\/(login|verify-otp|resend-otp|refresh-token)|trade\/(login|register)(\/verify-otp)?)\b/;
+
+// ---------------------------------------------------------------------------
+// Errors: one shape for every failed request (message / status / code / data)
+// ---------------------------------------------------------------------------
 
 export class ApiError extends Error {
     constructor(message, status = 500, data = null, code = null) {
@@ -19,7 +28,7 @@ export class ApiError extends Error {
     }
 }
 
-export function toApiError(error) {
+function toApiError(error) {
     if (error instanceof ApiError) return error;
     const status = error.response?.status ?? (error.code === "ECONNABORTED" ? 408 : 0);
     const data = error.response?.data ?? null;
@@ -27,18 +36,22 @@ export function toApiError(error) {
     return new ApiError(message, status, data);
 }
 
+// ---------------------------------------------------------------------------
+// Session: auth token storage shared with store/authStore
+// ---------------------------------------------------------------------------
 
-export const AUTH_COOKIE_NAME = "TB_AUTH";
-export const ROLE_COOKIE_NAME = "TB_ROLE";
 export const AUTH_STORAGE_KEY = "trade-auth";
-export const AUTH_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
 
+const AUTH_COOKIE_NAME = "TB_AUTH";
+const ROLE_COOKIE_NAME = "TB_ROLE";
+const LEGACY_STORAGE_KEY = "auth-storage";
+const AUTH_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
 const EXPIRED = "expires=Thu, 01 Jan 1970 00:00:00 GMT";
 
 const sessionHandlers = {
     getToken: () => null,
-    setToken: () => { },
-    clear: () => { },
+    setToken: () => {},
+    clear: () => {},
 };
 
 // Called once by store/authStore so the API layer can read/update the token without importing the store.
@@ -46,7 +59,7 @@ export function configureSession(handlers = {}) {
     Object.assign(sessionHandlers, handlers);
 }
 
-export function getCookie(name) {
+function getCookie(name) {
     if (typeof document === "undefined") return null;
     const parts = `; ${document.cookie}`.split(`; ${name}=`);
     return parts.length === 2 ? parts.pop().split(";").shift() : null;
@@ -57,44 +70,46 @@ export function setAuthCookie(token) {
     document.cookie = `${AUTH_COOKIE_NAME}=${token}; path=/; max-age=${AUTH_COOKIE_MAX_AGE}; SameSite=Lax;`;
 }
 
-// Store first, then persisted localStorage copy, then cookie.
-export function getResolvedToken() {
-    if (typeof window === "undefined") return null;
-
-    let token = sessionHandlers.getToken();
-
-    if (!token) {
-        try {
-            const raw = localStorage.getItem(AUTH_STORAGE_KEY);
-            if (raw) token = JSON.parse(raw)?.state?.token || null;
-        } catch {
-            // Ignore storage errors
-        }
-    }
-
-    return token || getCookie(AUTH_COOKIE_NAME);
-}
-
-export function updateSessionToken(token) {
-    setAuthCookie(token);
-    try {
-        sessionHandlers.setToken(token);
-    } catch {
-        // Ignore store update errors
-    }
-}
-
 export function clearAuthCookies() {
     if (typeof document === "undefined") return;
     document.cookie = `${AUTH_COOKIE_NAME}=; path=/; ${EXPIRED}; SameSite=Lax;`;
     document.cookie = `${ROLE_COOKIE_NAME}=; path=/; ${EXPIRED}; SameSite=Lax;`;
 }
 
-export function clearAuthState() {
+// Store first, then the persisted localStorage copy, then the cookie.
+function getSessionToken() {
+    if (typeof window === "undefined") return null;
+
+    let token = sessionHandlers.getToken();
+    if (!token) {
+        try {
+            const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+            if (raw) token = JSON.parse(raw)?.state?.token || null;
+        } catch {
+            // Storage can be blocked (private mode); fall back to the cookie.
+        }
+    }
+    return token || getCookie(AUTH_COOKIE_NAME);
+}
+
+function updateSessionToken(token) {
+    setAuthCookie(token);
+    try {
+        sessionHandlers.setToken(token);
+    } catch {
+        // The cookie is already updated; the store picks it up on next read.
+    }
+}
+
+function clearSession() {
     if (typeof window === "undefined") return;
     clearAuthCookies();
-    localStorage.removeItem(AUTH_STORAGE_KEY);
-    localStorage.removeItem("auth-storage");
+    try {
+        localStorage.removeItem(AUTH_STORAGE_KEY);
+        localStorage.removeItem(LEGACY_STORAGE_KEY);
+    } catch {
+        // Storage can be blocked (private mode).
+    }
     try {
         sessionHandlers.clear();
     } catch (e) {
@@ -102,14 +117,14 @@ export function clearAuthState() {
     }
 }
 
-// ============================================================================
-// 4. AXIOS CLIENT — auth header + automatic 401 token refresh
-// ============================================================================
+// ---------------------------------------------------------------------------
+// Client: adds the auth header, refreshes the token once on 401, rejects with ApiError
+// ---------------------------------------------------------------------------
 
 export const apiClient = axios.create({
-    baseURL,
+    baseURL: API_BASE_URL,
     withCredentials: true,
-    timeout: API_TIMEOUT,
+    timeout: API_TIMEOUT_MS,
     headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
@@ -119,11 +134,10 @@ export const apiClient = axios.create({
 let refreshPromise = null;
 
 // Concurrent 401s share one refresh request.
-
 function refreshAccessToken() {
     if (!refreshPromise) {
         refreshPromise = axios
-            .post(`${baseURL}/auth/refresh-token`, {}, { withCredentials: true })
+            .post(`${API_BASE_URL}/auth/refresh-token`, {}, { withCredentials: true })
             .then((res) => res.data?.token || res.data?.data?.token || null)
             .finally(() => {
                 refreshPromise = null;
@@ -133,67 +147,47 @@ function refreshAccessToken() {
 }
 
 function isAuthRoute(url = "") {
-    const cleanPath = String(url)
-        .replace(baseURL, "")
-        .split("?")[0]
-        .replace(/^\/+/, "");
-    return /^(auth\/(login|verify-otp|resend-otp|refresh-token)|trade\/(login|register)(\/verify-otp)?)\b/.test(cleanPath);
+    const path = String(url).replace(API_BASE_URL, "").split("?")[0].replace(/^\/+/, "");
+    return AUTH_ROUTE.test(path);
 }
 
-apiClient.interceptors.request.use(
-    (config) => {
-        if (typeof window !== "undefined") {
-            const token = getResolvedToken();
-            if (token && !config.headers?.Authorization) {
-                config.headers.Authorization = `Bearer ${token}`;
-            }
-        }
-        return config;
-    },
-    (error) => Promise.reject(error)
-);
+apiClient.interceptors.request.use((config) => {
+    const token = getSessionToken();
+    if (token && !config.headers?.Authorization) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+});
 
 apiClient.interceptors.response.use(
     (response) => {
         if (response.data?.success === false) {
-            return Promise.reject(
-                new ApiError(response.data.message || "Request failed", response.status, response.data)
-            );
+            return Promise.reject(new ApiError(response.data.message || "Request failed", response.status, response.data));
         }
         return response;
     },
     async (error) => {
-        const originalRequest = error.config;
+        const request = error.config;
 
-        if (error.response?.status === 401 && originalRequest && !isAuthRoute(originalRequest.url)) {
-            if (typeof window === "undefined") {
-                return Promise.reject(toApiError(error));
-            }
-
-            if (!originalRequest._retry) {
-                originalRequest._retry = true;
+        if (error.response?.status === 401 && request && !isAuthRoute(request.url) && typeof window !== "undefined") {
+            if (!request._retry) {
+                request._retry = true;
                 try {
                     const newToken = await refreshAccessToken();
                     if (newToken) {
                         updateSessionToken(newToken);
-                        originalRequest.headers.Authorization = `Bearer ${newToken}`;
-                        return apiClient(originalRequest);
+                        request.headers.Authorization = `Bearer ${newToken}`;
+                        return apiClient(request);
                     }
                 } catch {
-                    // Refresh failed, clear session below
+                    // Refresh failed: the session is cleared below.
                 }
             }
-
-            console.warn("Session expired. Please log in again.");
-            clearAuthState();
+            clearSession();
         }
 
-        if (!originalRequest?.silent) {
-            if (error.response?.status === 403) {
-                console.error("Forbidden: You do not have permission to perform this action.");
-            } else if (error.response?.status >= 500) {
-                console.error("Server Error: An internal server error occurred.");
-            }
+        if (!request?.silent && error.response?.status >= 500) {
+            console.error(`[api] ${request?.method?.toUpperCase()} ${request?.url} failed with ${error.response.status}`);
         }
 
         return Promise.reject(toApiError(error));
@@ -202,11 +196,11 @@ apiClient.interceptors.response.use(
 
 // Shorthands that resolve to the response body (what every service needs).
 const body = (request) => request.then((res) => res.data);
+
 export const api = {
     get: (url, config) => body(apiClient.get(url, config)),
     post: (url, data, config) => body(apiClient.post(url, data, config)),
     put: (url, data, config) => body(apiClient.put(url, data, config)),
+    patch: (url, data, config) => body(apiClient.patch(url, data, config)),
     delete: (url, config) => body(apiClient.delete(url, config)),
 };
-
-export default apiClient;

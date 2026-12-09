@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import SearchHero from "@/components/catalog/SearchHero";
-import StockList from "@/components/catalog/StockList";
+import { SearchHero, StockList } from "@/components/catalog";
 import { getStock } from "@/services/CatalogService";
 import { readFilters, toSearchIndex } from "@/lib/catalog.utils";
 import { getHeroImages } from "@/lib/heroImages";

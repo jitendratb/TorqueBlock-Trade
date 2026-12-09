@@ -1,5 +1,3 @@
-const FILTER_PARAMS = { query: "query", brand: "brand", category: "category" };
-
 export const EMPTY_FILTERS = { query: "", brand: "", category: "" };
 
 export const readFilters = (searchParams) => {
@@ -10,6 +8,9 @@ export const readFilters = (searchParams) => {
         category: String(get("category") || "").trim(),
     };
 };
+
+// Brand names for search placeholders; brands may be plain strings or { name } objects.
+export const brandNames = (brands = []) => brands.map((b) => (typeof b === "string" ? b : b?.name)).filter(Boolean);
 
 export const stockHref = (filters = {}, currentPath = "/search") => {
     const params = new URLSearchParams();

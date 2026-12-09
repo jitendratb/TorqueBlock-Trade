@@ -6,7 +6,7 @@ const FALLBACK_ERROR = "Something went wrong. Please try again.";
 const NO_ERROR = { message: "", code: "" };
 
 
-export default function useAsyncAction() {
+export function useAsyncAction() {
     const [busy, setBusy] = useState(false);
     const [state, setState] = useState(NO_ERROR);
     const mounted = useRef(true);
@@ -39,3 +39,5 @@ export default function useAsyncAction() {
 
     return { run, busy, error: state.message, errorCode: state.code, setError };
 }
+
+export default useAsyncAction;

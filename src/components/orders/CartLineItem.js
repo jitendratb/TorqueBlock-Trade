@@ -5,14 +5,14 @@ import { FiTrash2 } from "react-icons/fi";
 import { Button, CustomImage, QuantityInput } from "@/components/ui";
 import { formatINR } from "@/lib/format";
 
-// One cart line — same card as the website cart, with trade pricing.
+// One cart line, styled like the side menu rows, with trade pricing.
 function CartLineItem({ line, onQuantity, onRemove }) {
     const specs = [line.size && `Size: ${line.size}`, line.position].filter(Boolean).join(" | ");
     const lineTotal = line.price != null ? line.price * line.quantity : null;
 
     return (
-        <div className="group relative flex items-center gap-3 sm:gap-4 rounded-xl border border-white/15 bg-white/5 p-3 transition-all duration-300 hover:border-white/10 hover:bg-white/15">
-            <div className="relative flex h-14 w-14 sm:h-15 sm:w-15 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-zinc-800 bg-black/40 md:h-20 md:w-20">
+        <div className="group relative flex items-center gap-3 sm:gap-4 rounded-xl border border-white/10 bg-white/[0.03] p-3 transition-all duration-300 hover:border-[#FF5B26]/40 hover:bg-white/[0.07]">
+            <div className="relative flex h-14 w-14 sm:h-15 sm:w-15 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-transparent md:h-20 md:w-20">
                 <CustomImage
                     src={line.image}
                     alt={line.productName}

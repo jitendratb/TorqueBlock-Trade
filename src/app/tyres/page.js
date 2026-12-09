@@ -1,5 +1,6 @@
 import { connection } from "next/server";
-import TyresByCategory from "@/components/catalog/TyresByCategory";
+import { TyresByCategory } from "@/components/catalog";
+import { PageShell } from "@/components/site";
 import { getSettings } from "@/constants/site";
 import { getStock } from "@/services/CatalogService";
 
@@ -27,11 +28,9 @@ export default async function TyresPage() {
     const stock = await getStock();
 
     return (
-        <main className="min-h-[calc(100dvh-120px)] bg-[#0B0F19] pt-24 sm:pt-28 pb-20">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <TyresByCategory stock={stock} />
-            </div>
-        </main>
+        <PageShell>
+            <TyresByCategory stock={stock} />
+        </PageShell>
     );
 }
 

@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import Button from "@/components/ui/Button";
-import ErrorState from "@/components/ui/ErrorState";
+import { Button, ErrorState } from "@/components/ui";
 
 // Route-level error boundary for every page under the root layout.
 export default function RouteError({ error, reset }) {

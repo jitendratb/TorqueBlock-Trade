@@ -3,10 +3,9 @@
 import { memo, useMemo } from "react";
 import Link from "next/link";
 import { BsLightningChargeFill } from "react-icons/bs";
-import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
-import { Button, CarouselDots, CustomImage } from "@/components/ui";
-import useCardLink from "@/hooks/useCardLink";
-import useImageCarousel from "@/hooks/useImageCarousel";
+import { CarouselArrows, CarouselDots, CustomImage } from "@/components/ui";
+import { useCardLink } from "@/hooks/useCardLink";
+import { useImageCarousel } from "@/hooks/useImageCarousel";
 import { useInView } from "@/hooks/useInView";
 import { useProductFamily } from "@/hooks/useProductFamily";
 import { tyreHref } from "@/lib/catalog.utils";
@@ -34,7 +33,7 @@ function ProductCard({ product, isApproved, tradePrices, titleAs: Title = "h3" }
             <div className="grid grid-cols-1 lg:grid-cols-[230px_1fr] xl:grid-cols-[260px_1fr]">
                 {/* Left column: image and product info */}
                 <div className="border-b border-white/10 p-3.5 sm:p-5 grid grid-cols-[96px_1fr] items-center gap-3.5 sm:grid-cols-[120px_1fr] md:grid-cols-[140px_1fr] md:gap-5 lg:block lg:p-5 lg:border-b-0 lg:border-r">
-                    <div className="relative group/img h-24 w-24 sm:h-28 sm:w-28 md:h-32 md:w-32 lg:h-40 lg:w-full shrink-0 overflow-hidden rounded-xl lg:rounded-2xl bg-[#3C3F47] border border-white/10 lg:mb-3 flex items-center justify-center select-none shadow-sm">
+                    <div className="relative group/img h-24 w-24 sm:h-28 sm:w-28 md:h-32 md:w-32 lg:h-40 lg:w-full shrink-0 overflow-hidden rounded-xl lg:rounded-2xl bg-transparent lg:mb-3 flex items-center justify-center select-none">
                         <CustomImage
                             src={carousel.current}
                             alt={`${product.name} - photo ${carousel.index + 1}`}
@@ -45,26 +44,7 @@ function ProductCard({ product, isApproved, tradePrices, titleAs: Title = "h3" }
 
                         {carousel.hasMany && (
                             <>
-                                <Button
-                                    variant="overlay"
-                                    size="xs"
-                                    iconOnly
-                                    pill
-                                    onClick={carousel.prev}
-                                    aria-label="Previous product image"
-                                    icon={<FiChevronLeft />}
-                                    className="absolute left-1 top-1/2 -translate-y-1/2 z-10"
-                                />
-                                <Button
-                                    variant="overlay"
-                                    size="xs"
-                                    iconOnly
-                                    pill
-                                    onClick={carousel.next}
-                                    aria-label="Next product image"
-                                    icon={<FiChevronRight />}
-                                    className="absolute right-1 top-1/2 -translate-y-1/2 z-10"
-                                />
+                                <CarouselArrows onPrev={carousel.prev} onNext={carousel.next} label="product image" />
                                 <CarouselDots
                                     count={carousel.count}
                                     active={carousel.index}

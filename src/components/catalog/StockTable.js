@@ -4,7 +4,8 @@ import StockRow, { STOCK_GRID } from "./StockRow";
 const COLUMNS = ["Tyre Size", "Fitment", "Availability", "Business Price", "Action"];
 
 // Size rows for one tyre model: column header from md up, StockRow per size.
-export default function StockTable({ product, sizes = product.sizes, isApproved, tradePrices, className }) {
+// onSelectSize (product page) makes each size open the size popup.
+export default function StockTable({ product, sizes = product.sizes, isApproved, tradePrices, onSelectSize, className }) {
     return (
         <div className={className}>
             <div
@@ -21,7 +22,7 @@ export default function StockTable({ product, sizes = product.sizes, isApproved,
             </div>
             <div className="divide-y divide-white/5">
                 {sizes.map((size) => (
-                    <StockRow key={size.id} product={product} size={size} isApproved={isApproved} tradePrice={tradePrices?.[size.id]} />
+                    <StockRow key={size.id} product={product} size={size} isApproved={isApproved} tradePrice={tradePrices?.[size.id]} onSelect={onSelectSize} />
                 ))}
             </div>
         </div>

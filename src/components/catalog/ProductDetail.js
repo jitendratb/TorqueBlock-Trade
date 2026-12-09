@@ -2,19 +2,21 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { BsCheckCircleFill, BsHeadset, BsPatchCheck } from "react-icons/bs";
-import { FiChevronDown, FiChevronUp, FiFileText, FiLock, FiMaximize2, FiShield, FiSliders, } from "react-icons/fi";
+import { FiChevronDown, FiChevronUp, FiFileText, FiMaximize2, FiSliders } from "react-icons/fi";
 import { HiSparkles } from "react-icons/hi2";
-import { Breadcrumbs, Button, Card, CustomImage, ShareButtons } from "@/components/ui";
-import useImageCarousel from "@/hooks/useImageCarousel";
+import { Breadcrumbs, Button, Card, CustomImage, PanelHeader, ShareButtons } from "@/components/ui";
+import { useImageCarousel } from "@/hooks/useImageCarousel";
 import { useProductFamily } from "@/hooks/useProductFamily";
-import { buildProductParagraphs, parseTyreSize, tyreHref } from "@/lib/catalog.utils";
-import { formatINR } from "@/lib/format";
+import { buildProductParagraphs, tyreHref } from "@/lib/catalog.utils";
 import { extractProductImages } from "@/lib/image";
 import { selectIsApproved, useAuthStore } from "@/store/authStore";
 import { useCatalogStore } from "@/store/catalogStore";
 import { useUiStore } from "@/store/uiStore";
 import PhotoViewer from "./PhotoViewer";
+import PriceRange from "./PriceRange";
+import ProductAssurances from "./ProductAssurances";
+import SizeDetailModal from "./SizeDetailModal";
+import SizeSpecs from "./SizeSpecs";
 import StockTable from "./StockTable";
 
 export default function ProductDetail({ product, size = null }) {
@@ -26,6 +28,8 @@ export default function ProductDetail({ product, size = null }) {
     const familyData = useProductFamily(product?.identifier);
     const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
     const [isPhotoOpen, setIsPhotoOpen] = useState(false);
+    // Size opened in the size popup (product page only).
+    const [selectedSize, setSelectedSize] = useState(null);
 
     useEffect(() => {
         if (isApproved) loadTradePrices();
@@ -112,18 +116,6 @@ export default function ProductDetail({ product, size = null }) {
             "Race-inspired grip, razor-sharp handling, and exceptional high-speed stability for riders who demand premium supersport performance on every road."
         );
     }, [familyData, product.description, paragraphs]);
-
-    const matchedBackendSize = useMemo(() => {
-        if (!size || !Array.isArray(familyData?.sizesIds)) return null;
-        return (
-            familyData.sizesIds.find((s) => String(s._id) === String(size.id) || s.size === size.size) || null
-        );
-    }, [size, familyData]);
-
-    const parsedSpec = useMemo(
-        () => (size ? parseTyreSize(size.size, size.spec, matchedBackendSize || size) : null),
-        [size, matchedBackendSize]
-    );
 
     const sizesToDisplay = size ? [size] : (product.sizes || []);
 
@@ -241,11 +233,12 @@ export default function ProductDetail({ product, size = null }) {
 
                             <div>
                                 <h1 className="text-2xl sm:text-3xl lg:text-[2.25rem] xl:text-[2.5rem] font-black leading-[1.12] tracking-tight text-white">
-                                    <span className="sr-only"> {product.name} Motorcycle Tyre </span>
+                                    <span className="sr-only"> {title} Motorcycle Tyre </span>
                                     <span aria-hidden="true">
                                         <span className="drop-shadow-lg">
                                             <span className="text-white">{headlineParts ? headlineParts.brand : product.name}</span>{" "}
                                             <span className="text-orange-500">{headlineParts ? headlineParts.model : ""}</span>
+                                            {size && <span className="text-white"> {size.size}</span>}
                                         </span>
                                     </span>
                                 </h1>
@@ -271,69 +264,7 @@ export default function ProductDetail({ product, size = null }) {
                                 {heroDescription}
                             </p>
 
-                            <div className="relative overflow-hidden rounded-2xl border border-orange-500/30 bg-gradient-to-br from-white/[0.08] via-white/[0.03] to-orange-500/[0.05] p-3.5 sm:p-4 shadow-[0_8px_32px_rgba(0,0,0,0.25)] backdrop-blur-xl group transition-all duration-500 hover:border-orange-500/50">
-                                <div className="absolute -top-12 -right-12 w-48 h-48 bg-orange-400/15 rounded-full blur-3xl pointer-events-none group-hover:bg-orange-400/25 transition-colors duration-700" />
-                                <div className="absolute -bottom-10 -left-10 w-36 h-36 bg-amber-400/10 rounded-full blur-2xl pointer-events-none" />
-                                <div className="relative">
-                                    <p className="text-[10px] font-black uppercase tracking-[0.25em] text-orange-500 mb-1 drop-shadow-sm">
-                                        Price Range
-                                    </p>
-                                    {isApproved ? (
-                                        priceRange ? (
-                                            <>
-                                                <div className="flex items-baseline flex-wrap gap-x-2 gap-y-1">
-                                                    <span className="text-2xl sm:text-3xl font-black text-white tracking-tighter drop-shadow-md">
-                                                        {formatINR(priceRange.min)}
-                                                    </span>
-                                                    {priceRange.min !== priceRange.max && (
-                                                        <>
-                                                            <span className="text-lg font-bold text-zinc-500 mx-0.5 drop-shadow-sm">-</span>
-                                                            <span className="text-xl sm:text-2xl font-black text-zinc-300 tracking-tighter drop-shadow-md">
-                                                                {formatINR(priceRange.max)}
-                                                            </span>
-                                                        </>
-                                                    )}
-                                                </div>
-                                                <div className="mt-1.5 flex items-center gap-1.5 border-t border-white/10 pt-1.5">
-                                                    <BsCheckCircleFill className="text-green-400 text-xs sm:text-sm drop-shadow-[0_0_8px_rgba(34,197,94,0.6)] shrink-0" />
-                                                    <p className="text-zinc-400 text-[10px] sm:text-[11px] font-medium tracking-wide">
-                                                        Inclusive of all taxes • Varies by size
-                                                    </p>
-                                                </div>
-                                            </>
-                                        ) : (
-                                            <div className="pt-0.5 space-y-1">
-                                                <p className="text-xl sm:text-2xl font-black text-white tracking-tight">
-                                                    Price on Request
-                                                </p>
-                                                <div className="mt-1.5 flex items-center gap-1.5 border-t border-white/10 pt-1.5">
-                                                    <p className="text-zinc-400 text-[10px] sm:text-[11px] font-medium tracking-wide">
-                                                        Select a size below or contact our trade desk for bulk rates
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        )
-                                    ) : (
-                                        <div className="pt-0.5 space-y-1">
-                                            <Button
-                                                variant="link"
-                                                size="xl"
-                                                uppercase={false}
-                                                onClick={openLogin}
-                                                icon={<FiLock className="text-orange-500" />}
-                                                className="py-0.5 font-black tracking-tight"
-                                            >
-                                                Login for Trade Price
-                                            </Button>
-                                            <div className="mt-1.5 flex items-center gap-1.5 border-t border-white/10 pt-1.5">
-                                                <p className="text-zinc-400 text-[10px] sm:text-[11px] font-medium tracking-wide">
-                                                    Exclusive trade wholesale pricing for registered dealers
-                                                </p>
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
+                            <PriceRange range={priceRange} isApproved={isApproved} onLogin={openLogin} />
 
                             <div className="w-full">
                                 <Button
@@ -351,29 +282,7 @@ export default function ProductDetail({ product, size = null }) {
                                 </Button>
                             </div>
 
-                            <ul aria-label="Why buy from Torque Block" className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-1 xl:grid-cols-3 gap-2">
-                                <li className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] backdrop-blur-sm p-2.5 sm:p-3 transition-colors duration-300 hover:border-orange-500/40 shadow-sm">
-                                    <FiShield className="shrink-0 text-xl sm:text-2xl text-orange-500" />
-                                    <span className="flex min-w-0 flex-col gap-0.5">
-                                        <span className="text-xs font-bold leading-tight text-white">Secure Payments</span>
-                                        <span className="text-[10px] leading-tight text-zinc-400">Safe online checkout</span>
-                                    </span>
-                                </li>
-                                <li className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] backdrop-blur-sm p-2.5 sm:p-3 transition-colors duration-300 hover:border-orange-500/40 shadow-sm">
-                                    <BsPatchCheck className="shrink-0 text-xl sm:text-2xl text-orange-500" />
-                                    <span className="flex min-w-0 flex-col gap-0.5">
-                                        <span className="text-xs font-bold leading-tight text-white">100% Genuine Products</span>
-                                        <span className="text-[10px] leading-tight text-zinc-400">Authentic branded tyres</span>
-                                    </span>
-                                </li>
-                                <li className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] backdrop-blur-sm p-2.5 sm:p-3 transition-colors duration-300 hover:border-orange-500/40 shadow-sm">
-                                    <BsHeadset className="shrink-0 text-xl sm:text-2xl text-orange-500" />
-                                    <span className="flex min-w-0 flex-col gap-0.5">
-                                        <span className="text-xs font-bold leading-tight text-white">Expert Guidance</span>
-                                        <span className="text-[10px] leading-tight text-zinc-400">Tyre advice when needed</span>
-                                    </span>
-                                </li>
-                            </ul>
+                            <ProductAssurances />
                         </div>
                     </div>
                 </section>
@@ -436,56 +345,53 @@ export default function ProductDetail({ product, size = null }) {
             )}
 
             <div id="available-sizes" className="scroll-mt-28 space-y-6 pt-2">
-                {size && parsedSpec && (
+                {size && (
                     <Card variant="section" glow className="space-y-3">
-                        <div className="relative flex items-center justify-between gap-3 pb-2 border-b border-white/10">
-                            <div className="flex min-w-0 items-center gap-2">
-                                <FiSliders className="text-orange-500 text-sm shrink-0" />
-                                <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-white leading-tight">
-                                    Selected Tyre Specifications
-                                </h3>
-                            </div>
-                            <span className="shrink-0 whitespace-nowrap rounded-lg border border-orange-500/40 bg-orange-500/10 px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-black text-orange-400">
-                                {size.size}
-                            </span>
-                        </div>
+                        <PanelHeader
+                            title="Selected Tyre Specifications"
+                            icon={<FiSliders aria-hidden="true" className="shrink-0 text-sm text-orange-500" />}
+                            className="relative items-center pb-2"
+                            action={
+                                <span className="whitespace-nowrap rounded-lg border border-orange-500/40 bg-orange-500/10 px-2 py-1 text-[11px] font-black text-orange-400 sm:px-2.5 sm:text-xs">
+                                    {size.size}
+                                </span>
+                            }
+                        />
 
-                        <dl className="relative grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
-                            {[
-                                ["Width", parsedSpec.width],
-                                ["Aspect", parsedSpec.aspect],
-                                ["Rim", parsedSpec.rim],
-                                ["Position", size.position || "Front / Rear"],
-                                ["Construction", parsedSpec.construction],
-                                ["Load / Speed", parsedSpec.loadSpeed],
-                                ["Type", parsedSpec.tubeType],
-                                ["Segment", product.category?.name || "Tyre"],
-                            ].map(([label, value]) => (
-                                <div key={label} className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-white/10 bg-white/[0.03] px-2.5 sm:px-3 py-2 backdrop-blur-sm min-[380px]:flex-row min-[380px]:items-center min-[380px]:justify-between min-[380px]:gap-2">
-                                    <dt className="shrink-0 text-[10px] uppercase tracking-wider text-zinc-400 min-[380px]:text-xs min-[380px]:normal-case min-[380px]:tracking-normal">{label}</dt>
-                                    <dd className="min-w-0 break-words font-bold leading-snug text-white min-[380px]:text-right" title={String(value ?? "")}>{value}</dd>
-                                </div>
-                            ))}
-                        </dl>
+                        <SizeSpecs product={product} size={size} familyData={familyData} className="relative lg:grid-cols-4" />
                     </Card>
                 )}
 
                 <Card variant="section" glow className="space-y-3">
-                    <div className="relative flex items-center justify-between gap-3 pb-2 border-b border-white/10">
-                        <h2 className="min-w-0 text-xs sm:text-sm font-bold uppercase tracking-[0.08em] text-white leading-tight">AVAILABLE TYRE SIZES ({sizesToDisplay.length})</h2>
-                        {size && product.sizes?.length > 1 && (
-                            <Link
-                                href={modelHref}
-                                className="shrink-0 whitespace-nowrap text-xs font-bold text-orange-400 hover:text-orange-300 transition-colors"
-                            >
-                                View all {product.sizes.length} sizes →
-                            </Link>
-                        )}
-                    </div>
+                    <PanelHeader
+                        as="h2"
+                        title={`Available Tyre Sizes (${sizesToDisplay.length})`}
+                        className="relative items-center pb-2"
+                        action={
+                            size &&
+                            product.sizes?.length > 1 && (
+                                <Link href={modelHref} className="whitespace-nowrap text-xs font-bold text-orange-400 transition-colors hover:text-orange-300">
+                                    View all {product.sizes.length} sizes →
+                                </Link>
+                            )
+                        }
+                    />
 
-                    <StockTable product={product} sizes={sizesToDisplay} isApproved={isApproved} tradePrices={tradePrices} className="relative" />
+                    <StockTable product={product} sizes={sizesToDisplay} isApproved={isApproved} tradePrices={tradePrices} onSelectSize={size ? undefined : setSelectedSize} className="relative" />
                 </Card>
             </div>
+
+            {selectedSize && (
+                <SizeDetailModal
+                    product={product}
+                    size={selectedSize}
+                    images={allImages}
+                    description={heroDescription}
+                    isApproved={isApproved}
+                    tradePrice={tradePrices?.[selectedSize.id]}
+                    onClose={() => setSelectedSize(null)}
+                />
+            )}
 
             {isPhotoOpen && (
                 <PhotoViewer

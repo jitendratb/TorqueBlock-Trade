@@ -1,3 +1,5 @@
+"use client";
+
 import { useCallback, useState } from "react";
 
 const stop = (event) => {
@@ -5,7 +7,7 @@ const stop = (event) => {
     event?.stopPropagation?.();
 };
 
-export default function useImageCarousel(images = []) {
+export function useImageCarousel(images = []) {
     const [rawIndex, setIndex] = useState(0);
     const count = images.length;
     const index = rawIndex < count ? rawIndex : 0;
@@ -28,3 +30,5 @@ export default function useImageCarousel(images = []) {
 
     return { index, current: images[index] || "", count, hasMany: count > 1, setIndex, prev, next };
 }
+
+export default useImageCarousel;

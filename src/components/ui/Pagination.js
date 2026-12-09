@@ -1,7 +1,32 @@
 "use client";
 
+import clsx from "clsx";
 import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import Button from "./Button";
+
+const STEP_BASE = "inline-flex items-center rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white transition-all disabled:pointer-events-none disabled:opacity-30";
+const STEP_STYLE = {
+    compact: "gap-1.5 font-bold hover:bg-white/10 active:scale-95",
+    full: "gap-1 font-black uppercase tracking-wider hover:border-orange-500/50 hover:bg-orange-500/10",
+};
+
+// Previous / next page button (compact on phones).
+function PageStep({ direction, compact = false, disabled, onClick }) {
+    const isPrev = direction === "prev";
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            disabled={disabled}
+            aria-label={isPrev ? "Previous page" : "Next page"}
+            className={clsx(STEP_BASE, compact ? STEP_STYLE.compact : STEP_STYLE.full)}
+        >
+            {isPrev && <FiChevronLeft aria-hidden="true" className="text-sm" />}
+            <span>{isPrev ? "Prev" : "Next"}</span>
+            {!isPrev && <FiChevronRight aria-hidden="true" className="text-sm" />}
+        </button>
+    );
+}
 
 function getPageNumbers(currentPage, totalPages) {
     if (totalPages <= 7) {
@@ -59,16 +84,7 @@ export default function Pagination({
 
             {/* Mobile (< sm) */}
             <div className="flex sm:hidden items-center justify-between gap-2 w-full pt-1 border-t border-white/5">
-                <button
-                    type="button"
-                    onClick={() => onPageChange(page - 1)}
-                    disabled={page <= 1}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-bold text-white transition-all hover:bg-white/10 active:scale-95 disabled:pointer-events-none disabled:opacity-30"
-                    aria-label="Previous page"
-                >
-                    <FiChevronLeft className="text-sm" />
-                    <span>Prev</span>
-                </button>
+                <PageStep direction="prev" compact disabled={page <= 1} onClick={() => onPageChange(page - 1)} />
 
                 <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-zinc-300">
                     <span>Page</span>
@@ -77,30 +93,12 @@ export default function Pagination({
                     <span className="text-zinc-400 font-bold">{totalPages}</span>
                 </div>
 
-                <button
-                    type="button"
-                    onClick={() => onPageChange(page + 1)}
-                    disabled={page >= totalPages}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-bold text-white transition-all hover:bg-white/10 active:scale-95 disabled:pointer-events-none disabled:opacity-30"
-                    aria-label="Next page"
-                >
-                    <span>Next</span>
-                    <FiChevronRight className="text-sm" />
-                </button>
+                <PageStep direction="next" compact disabled={page >= totalPages} onClick={() => onPageChange(page + 1)} />
             </div>
 
             {/* Desktop (sm:) */}
             <div className="hidden sm:flex items-center justify-center gap-1.5">
-                <button
-                    type="button"
-                    onClick={() => onPageChange(page - 1)}
-                    disabled={page <= 1}
-                    className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-black uppercase tracking-wider text-white transition-all hover:border-orange-500/50 hover:bg-orange-500/10 disabled:pointer-events-none disabled:opacity-30"
-                    aria-label="Previous page"
-                >
-                    <FiChevronLeft className="text-sm" />
-                    <span>Prev</span>
-                </button>
+                <PageStep direction="prev" disabled={page <= 1} onClick={() => onPageChange(page - 1)} />
 
                 {pageNumbers.map((p, idx) =>
                     p === "..." ? (
@@ -124,16 +122,7 @@ export default function Pagination({
                     )
                 )}
 
-                <button
-                    type="button"
-                    onClick={() => onPageChange(page + 1)}
-                    disabled={page >= totalPages}
-                    className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-black uppercase tracking-wider text-white transition-all hover:border-orange-500/50 hover:bg-orange-500/10 disabled:pointer-events-none disabled:opacity-30"
-                    aria-label="Next page"
-                >
-                    <span>Next</span>
-                    <FiChevronRight className="text-sm" />
-                </button>
+                <PageStep direction="next" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)} />
             </div>
 
             <div className="hidden text-right text-xs font-semibold text-zinc-400 sm:block">

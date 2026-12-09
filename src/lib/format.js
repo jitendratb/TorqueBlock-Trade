@@ -17,6 +17,9 @@ export const splitGst = (total, rate = 0) => {
     return { taxable, gst: total - taxable };
 };
 
+// Short, human-friendly order reference: the last 6 characters of the order id.
+export const formatOrderId = (id) => (id ? `TB-${String(id).slice(-6).toUpperCase()}` : "");
+
 export const whatsappLink = (number, message = "") => number ? `https://wa.me/${number}${message ? `?text=${encodeURIComponent(message)}` : ""}` : "";
 
 // Title Case formatter for text inputs (1st letter of each word capital, rest small; preserves spaces while typing).

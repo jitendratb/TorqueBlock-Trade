@@ -12,7 +12,7 @@ import { validateFields } from "@/lib/formHelpers";
  *
  * Typing in a field clears that field's error.
  */
-export default function useForm(initialValues = {}) {
+export function useForm(initialValues = {}) {
     const [values, setValues] = useState(initialValues);
     const [errors, setErrors] = useState({});
 
@@ -33,3 +33,5 @@ export default function useForm(initialValues = {}) {
 
     return { values, setValues, errors, setErrors, onChange, validate };
 }
+
+export default useForm;

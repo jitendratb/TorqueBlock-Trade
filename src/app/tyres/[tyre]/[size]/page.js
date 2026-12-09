@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import ProductDetail from "@/components/catalog/ProductDetail";
+import { ProductDetail } from "@/components/catalog";
 import { getSettings } from "@/constants/site";
 import { findProduct, findSize, tyreHref } from "@/lib/catalog.utils";
 import { getStock } from "@/services/CatalogService";

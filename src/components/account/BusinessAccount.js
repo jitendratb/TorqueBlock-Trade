@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { FiBriefcase, FiCheckCircle, FiClock, FiCreditCard, FiMapPin, FiUsers } from "react-icons/fi";
 import { Badge, Card, ErrorState, FilterTabs, SkeletonRows } from "@/components/ui";
-import useIsTradeVerified from "@/hooks/useIsTradeVerified";
+import { useIsTradeVerified } from "@/hooks/useIsTradeVerified";
 import { useAccountStore, selectIsOwner } from "@/store/accountStore";
 import { useAuthStore, selectHasDetails } from "@/store/authStore";
 import BranchesPanel from "./BranchesPanel";

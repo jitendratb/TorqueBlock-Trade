@@ -240,7 +240,6 @@ export default function CatalogSearchBox({
     onSearch,
     onNavigate,
     index = [],
-    tradePaths,
     examples = [],
     variant = "hero", // "hero" | "header"
     autoFocus = false,
@@ -258,8 +257,8 @@ export default function CatalogSearchBox({
     const formRef = useRef(null);
 
     const resolvedPaths = useMemo(
-        () => tradePaths || new Set(index.flatMap((p) => [tyreHref(p), ...p.sizes.map((s) => tyreHref(p, s))].filter(Boolean))),
-        [tradePaths, index]
+        () => new Set(index.flatMap((p) => [tyreHref(p), ...(p.sizes || []).map((s) => tyreHref(p, s))].filter(Boolean))),
+        [index]
     );
 
     const headerPhrases = useMemo(() => {

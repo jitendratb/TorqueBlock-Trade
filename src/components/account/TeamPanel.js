@@ -1,24 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FiEdit2, FiPlus, FiTrash2 } from "react-icons/fi";
-import {
-    Badge,
-    Button,
-    Card,
-    ConfirmInline,
-    EmptyState,
-    ErrorState,
-    FormActions,
-    FormError,
-    FormFields,
-    Notice,
-    PanelHeader,
-    Select,
-    SkeletonRows,
-} from "@/components/ui";
-import useAsyncAction from "@/hooks/useAsyncAction";
-import useForm from "@/hooks/useForm";
+import { FiPlus } from "react-icons/fi";
+import { AsyncContent, Badge, Button, Card, ConfirmInline, FormActions, FormError, FormFields, Notice, PanelHeader, RowActions, Select } from "@/components/ui";
+import { useAsyncAction } from "@/hooks/useAsyncAction";
+import { useForm } from "@/hooks/useForm";
 import { trimValues } from "@/lib/formHelpers";
 import { addSalesman, updateSalesman } from "@/services/AccountService";
 import { useAccountStore, selectIsOwner } from "@/store/accountStore";
@@ -157,29 +143,16 @@ function MemberRow({ member }) {
                 </div>
 
                 {!isOwner && !mode && (
-                    <div className="flex shrink-0 items-center gap-1.5">
-                        <Button
-                            variant="muted"
-                            size="sm"
-                            iconOnly
-                            onClick={() => {
-                                setBranchCode(member.branchCode || "ALL");
-                                setMode("edit");
-                            }}
-                            title={`Change branch for ${member.name}`}
-                            aria-label={`Change branch for ${member.name}`}
-                            icon={<FiEdit2 size={14} />}
-                        />
-                        <Button
-                            variant="muted-danger"
-                            size="sm"
-                            iconOnly
-                            onClick={() => setMode("remove")}
-                            title={`Remove ${member.name}`}
-                            aria-label={`Remove ${member.name}`}
-                            icon={<FiTrash2 size={14} />}
-                        />
-                    </div>
+                    <RowActions
+                        size="sm"
+                        editLabel={`Change branch for ${member.name}`}
+                        removeLabel={`Remove ${member.name}`}
+                        onEdit={() => {
+                            setBranchCode(member.branchCode || "ALL");
+                            setMode("edit");
+                        }}
+                        onRemove={() => setMode("remove")}
+                    />
                 )}
             </div>
 
@@ -248,30 +221,26 @@ export default function TeamPanel() {
 
             {adding && <AddMemberForm onDone={() => setAdding(false)} />}
 
-            {teamStatus === "error" ? (
-                <ErrorState
-                    compact
-                    title="Failed to Load Team"
-                    message="Could not load your team members. Please check your connection."
-                    onRetry={() => loadTeam({ force: true })}
-                />
-            ) : teamStatus === "loading" && !team.length ? (
-                <SkeletonRows count={3} />
-            ) : !team.length ? (
-                <EmptyState
-                    compact
-                    title="No Team Members Yet"
-                    description="Add your salesmen so they can order with their own login."
-                    actionText={!adding ? "Add Member" : undefined}
-                    onAction={() => setAdding(true)}
-                />
-            ) : (
+            <AsyncContent
+                status={teamStatus}
+                isEmpty={!team.length}
+                skeletonCount={3}
+                onRetry={() => loadTeam({ force: true })}
+                errorTitle="Failed to Load Team"
+                errorMessage="Could not load your team members. Please check your connection."
+                empty={{
+                    title: "No Team Members Yet",
+                    description: "Add your salesmen so they can order with their own login.",
+                    actionText: !adding ? "Add Member" : undefined,
+                    onAction: () => setAdding(true),
+                }}
+            >
                 <ul className="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
                     {team.map((member) => (
                         <MemberRow key={member.id || member.userId} member={member} />
                     ))}
                 </ul>
-            )}
+            </AsyncContent>
         </div>
     );
 }

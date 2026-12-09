@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
-import { Button, CarouselDots, CloseButton, CustomImage } from "@/components/ui";
+import { CarouselArrows, CarouselDots, CloseButton, CustomImage } from "@/components/ui";
 
 const SWIPE_PX = 50;
-const ARROW_CLASS = "absolute top-1/2 z-10 hidden -translate-y-1/2 hover:!border-orange-500 hover:!bg-orange-500 md:flex";
 
 // Full-screen tyre gallery, same as the website. Mount it only while it is open.
 export default function PhotoViewer({ images, index, onSelect, onClose, name }) {
@@ -59,12 +57,15 @@ export default function PhotoViewer({ images, index, onSelect, onClose, name }) 
                 className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] z-10"
             />
 
-            {index > 0 && (
-                <Button variant="glass" size="lg" iconOnly pill onClick={() => goTo(index - 1)} aria-label="Previous image" icon={<FiChevronLeft size={22} />} className={`${ARROW_CLASS} left-3`} />
-            )}
-            {index < last && (
-                <Button variant="glass" size="lg" iconOnly pill onClick={() => goTo(index + 1)} aria-label="Next image" icon={<FiChevronRight size={22} />} className={`${ARROW_CLASS} right-3`} />
-            )}
+            <CarouselArrows
+                onPrev={index > 0 ? () => goTo(index - 1) : undefined}
+                onNext={index < last ? () => goTo(index + 1) : undefined}
+                variant="glass"
+                size="lg"
+                iconSize={22}
+                inset={3}
+                className="hidden hover:!border-orange-500 hover:!bg-orange-500 md:flex"
+            />
 
             <div
                 className="h-[80dvh] w-full max-w-5xl touch-pinch-zoom select-none overflow-hidden"

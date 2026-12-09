@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FiEdit2, FiMapPin, FiPlus, FiTrash2 } from "react-icons/fi";
-import { Badge, Button, Card, ConfirmInline, EmptyState, ErrorState, FormActions, FormError, FormFields, PanelHeader, SkeletonRows, } from "@/components/ui";
+import { FiMapPin, FiPlus } from "react-icons/fi";
+import { AsyncContent, Badge, Button, Card, ConfirmInline, FormActions, FormError, FormFields, PanelHeader, RowActions } from "@/components/ui";
 import { ADDRESS_FIELDS, ADDRESS_KEYS } from "@/constants/forms";
-import useAsyncAction from "@/hooks/useAsyncAction";
-import useForm from "@/hooks/useForm";
+import { useAsyncAction } from "@/hooks/useAsyncAction";
+import { useForm } from "@/hooks/useForm";
 import { formatDate, formatINR } from "@/lib/format";
 import { formatAddress, trimValues } from "@/lib/formHelpers";
 import { addBranch, removeBranch, updateBranch } from "@/services/AccountService";
@@ -147,28 +147,12 @@ function BranchCard({ branch, canManage, onEdit }) {
                     {branch.isHeadOffice && <Badge tone="orange">Head office</Badge>}
                 </p>
                 {canManage && !confirming && (
-                    <div className="flex shrink-0 gap-1.5">
-                        <Button
-                            variant="muted"
-                            size="xs"
-                            iconOnly
-                            onClick={onEdit}
-                            title={`Edit ${branch.branchName}`}
-                            aria-label={`Edit ${branch.branchName}`}
-                            icon={<FiEdit2 size={13} />}
-                        />
-                        {!branch.isHeadOffice && (
-                            <Button
-                                variant="muted-danger"
-                                size="xs"
-                                iconOnly
-                                onClick={() => setConfirming(true)}
-                                title={`Remove ${branch.branchName}`}
-                                aria-label={`Remove ${branch.branchName}`}
-                                icon={<FiTrash2 size={13} />}
-                            />
-                        )}
-                    </div>
+                    <RowActions
+                        editLabel={`Edit ${branch.branchName}`}
+                        removeLabel={`Remove ${branch.branchName}`}
+                        onEdit={onEdit}
+                        onRemove={branch.isHeadOffice ? undefined : () => setConfirming(true)}
+                    />
                 )}
             </div>
 
@@ -233,25 +217,20 @@ export default function BranchesPanel() {
 
             {editing === "new" && <BranchForm onDone={() => setEditing(null)} />}
 
-            {branchesStatus === "error" ? (
-                <ErrorState
-                    compact
-                    title="Failed to Load Branches"
-                    message="Could not load your branches. Please check your connection."
-                    onRetry={() => loadBranches({ force: true })}
-                />
-            ) : branchesStatus === "loading" && !branches.length ? (
-                <SkeletonRows count={2} />
-            ) : !branches.length ? (
-                <EmptyState
-                    compact
-                    icon={<FiMapPin />}
-                    title="No Branches Added"
-                    description="Add branches to allow ordering and billing directly to specific store locations."
-                    actionText={isOwner && !editing ? "Add Branch" : undefined}
-                    onAction={() => setEditing("new")}
-                />
-            ) : (
+            <AsyncContent
+                status={branchesStatus}
+                isEmpty={!branches.length}
+                onRetry={() => loadBranches({ force: true })}
+                errorTitle="Failed to Load Branches"
+                errorMessage="Could not load your branches. Please check your connection."
+                empty={{
+                    icon: <FiMapPin />,
+                    title: "No Branches Added",
+                    description: "Add branches to allow ordering and billing directly to specific store locations.",
+                    actionText: isOwner && !editing ? "Add Branch" : undefined,
+                    onAction: () => setEditing("new"),
+                }}
+            >
                 <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     {branches.map((branch) =>
                         editing === branch.branchCode ? (
@@ -268,7 +247,7 @@ export default function BranchesPanel() {
                         )
                     )}
                 </ul>
-            )}
+            </AsyncContent>
         </div>
     );
 }

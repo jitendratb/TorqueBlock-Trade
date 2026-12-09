@@ -7,7 +7,6 @@ export const useOrderListStore = create(
     persist(
         (set) => ({
             items: [],
-            coupon: null,
 
             add: (line) =>
                 set((state) => {
@@ -20,8 +19,7 @@ export const useOrderListStore = create(
                 }),
             setQuantity: (id, quantity) => set((state) => ({ items: state.items.map((i) => (i.id === id ? { ...i, quantity: Math.max(1, quantity) } : i)) })),
             remove: (id) => set((state) => ({ items: state.items.filter((i) => i.id !== id) })),
-            setCoupon: (coupon) => set({ coupon }),
-            clear: () => set({ items: [], coupon: null }),
+            clear: () => set({ items: [] }),
         }),
         { name: "trade-order-list", skipHydration: true, partialize: ({ items }) => ({ items }) }
     )

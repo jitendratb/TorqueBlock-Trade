@@ -33,7 +33,7 @@ function BranchPicker({ account, branchId, onBranch, lockedBranch }) {
     );
 }
 
-function CreditAddress({ billing, ready, onClose }) {
+export function CreditAddress({ billing, ready, onClose }) {
     return (
         <p className="break-words leading-relaxed text-zinc-400">
             {ready ? (
@@ -41,7 +41,7 @@ function CreditAddress({ billing, ready, onClose }) {
                     Bill &amp; deliver to: <strong className="text-white">{billing.businessName}</strong>, {formatAddress(billing)}{" "}
                 </>
             ) : (
-                <span className="text-rose-400">Add your business address to pay on credit. </span>
+                <span className="text-rose-400">Add your business address to place an order. </span>
             )}
             <Link href="/account" onClick={onClose} className="font-bold text-orange-400 hover:text-orange-300">
                 {ready ? "Change" : "Add address"}
@@ -55,7 +55,6 @@ export default function CreditStep({
     billingReady,
     totals,
     gstRate,
-    coupon,
     creditUsable,
     account,
     branchId,
@@ -93,14 +92,8 @@ export default function CreditStep({
                 </div>
             </div>
 
-            <footer className="shrink-0 space-y-3 border-t border-white/[0.06] px-4 py-3">
-                <OrderSummary totals={totals} gstRate={gstRate}>
-                    {coupon && (
-                        <p className="text-[11px] font-semibold text-amber-400">
-                            Offer code {coupon.name} works with GoKwik payments only, not Pay on Credit.
-                        </p>
-                    )}
-                </OrderSummary>
+            <footer className="shrink-0 space-y-3 border-t border-white/[0.06] p-4">
+                <OrderSummary totals={totals} gstRate={gstRate} />
                 <Button
                     size="lg"
                     uppercase={false}

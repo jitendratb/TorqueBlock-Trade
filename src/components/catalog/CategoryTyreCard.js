@@ -4,10 +4,10 @@ import { memo, useMemo } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { BsLightningChargeFill } from "react-icons/bs";
-import { FiArrowRight, FiChevronLeft, FiChevronRight, FiLock } from "react-icons/fi";
-import { Button, CustomImage } from "@/components/ui";
-import useCardLink from "@/hooks/useCardLink";
-import useImageCarousel from "@/hooks/useImageCarousel";
+import { FiArrowRight, FiLock } from "react-icons/fi";
+import { CarouselArrows, CustomImage } from "@/components/ui";
+import { useCardLink } from "@/hooks/useCardLink";
+import { useImageCarousel } from "@/hooks/useImageCarousel";
 import { useInView } from "@/hooks/useInView";
 import { useProductFamily } from "@/hooks/useProductFamily";
 import { tyreHref } from "@/lib/catalog.utils";
@@ -72,30 +72,17 @@ function CategoryTyreCard({ product, isApproved, tradePrices, className }) {
 
                 <StockBadge
                     availability={overallAvailability}
-                    className="absolute top-3.5 right-3.5 z-10 backdrop-blur-md"
+                    className="absolute top-3.5 right-3.5 z-10 rounded-full bg-black/60 px-2.5 py-1 shadow-md"
                 />
 
                 {carousel.hasMany && (
                     <>
-                        <Button
-                            variant="overlay"
-                            size="xs"
-                            iconOnly
-                            pill
-                            onClick={carousel.prev}
-                            aria-label="Previous tyre image"
-                            icon={<FiChevronLeft />}
-                            className="absolute left-2 top-1/2 -translate-y-1/2 z-10 opacity-0 transition-opacity duration-200 group-hover/card:opacity-100 focus:opacity-100"
-                        />
-                        <Button
-                            variant="overlay"
-                            size="xs"
-                            iconOnly
-                            pill
-                            onClick={carousel.next}
-                            aria-label="Next tyre image"
-                            icon={<FiChevronRight />}
-                            className="absolute right-2 top-1/2 -translate-y-1/2 z-10 opacity-0 transition-opacity duration-200 group-hover/card:opacity-100 focus:opacity-100"
+                        <CarouselArrows
+                            onPrev={carousel.prev}
+                            onNext={carousel.next}
+                            label="tyre image"
+                            inset={2}
+                            className="opacity-0 transition-opacity duration-200 focus:opacity-100 group-hover/card:opacity-100"
                         />
                     </>
                 )}

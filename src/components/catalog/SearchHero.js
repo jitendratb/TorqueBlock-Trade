@@ -1,9 +1,10 @@
 import { BsSpeedometer2 } from "react-icons/bs";
+import { brandNames } from "@/lib/catalog.utils";
 import HeroSearch from "./HeroSearch";
 import BrandChips from "./BrandChips";
 
 export default function SearchHero({ backdrop, searchIndex = [], brands = [] }) {
-    const brandExamples = brands.map((b) => (typeof b === "string" ? b : b?.name)).filter(Boolean);
+    const brandExamples = brandNames(brands);
 
     return (
         <section aria-label="Search trade stock" className="relative z-30 bg-[#0B0F19] pt-28 pb-6 sm:pt-32 md:pt-36 md:pb-8">

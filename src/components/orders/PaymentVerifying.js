@@ -45,7 +45,7 @@ export default function PaymentVerifying() {
                     </span>
                     <span aria-hidden="true" className="h-1 w-1 rounded-full bg-zinc-600" />
                     <span className="flex items-center gap-1.5">
-                        <IoShieldCheckmarkOutline aria-hidden="true" className="text-xs text-emerald-500" /> GoKwik Secure
+                        <IoShieldCheckmarkOutline aria-hidden="true" className="text-xs text-emerald-500" /> Razorpay Secure
                     </span>
                 </div>
             </div>

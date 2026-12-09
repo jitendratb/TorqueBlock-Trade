@@ -6,7 +6,6 @@ import { AUTH_STORAGE_KEY, clearAuthCookies, configureSession, setAuthCookie } f
 import AuthService from "@/services/AuthService";
 import AddressService from "@/services/AddressService";
 import { trimValues } from "@/lib/formHelpers";
-import { logoutKwikpass } from "@/lib/kwikpass";
 
 // The access token is a JWT whose payload carries the user id (backend utils/auth.helper.js).
 const userIdFromToken = (token) => {
@@ -33,7 +32,10 @@ export const useAuthStore = create(
 
             startSession: async (token) => {
                 get().setToken(token);
-                return get().loadProfile();
+                const profile = await get().loadProfile();
+                // loadProfile logs out when the account does not exist on the server.
+                if (!get().token) throw new Error("We couldn't find a trade account for this number. Please register or contact support.");
+                return profile;
             },
 
             loadProfile: async () => {
@@ -47,7 +49,12 @@ export const useAuthStore = create(
                     const profile = await AuthService.fetchProfile(userId);
                     set({ profile, status: "ready" });
                     return profile;
-                } catch {
+                } catch (err) {
+                    // The user does not exist on this server, e.g. a token from the live API on a local one.
+                    if (err?.status === 404) {
+                        get().logout();
+                        return null;
+                    }
                     set({ profile: null, status: "error" });
                     return null;
                 }
@@ -73,7 +80,6 @@ export const useAuthStore = create(
 
             logout: () => {
                 clearAuthCookies();
-                logoutKwikpass();
                 set({ token: null, profile: null, status: "ready" });
             },
         }),

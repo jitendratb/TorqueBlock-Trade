@@ -3,11 +3,10 @@
 import { memo } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { BsLightningChargeFill } from "react-icons/bs";
 import { FiLock, FiShoppingCart } from "react-icons/fi";
 import { Badge, Button, QuantityInput, ShareButtons } from "@/components/ui";
 import { tyreHref } from "@/lib/catalog.utils";
-import { toLine, useOrderListStore } from "@/store/orderStore";
+import { useCartLine } from "@/hooks/useCartLine";
 import { useUiStore } from "@/store/uiStore";
 import StockBadge from "./StockBadge";
 import TradePrice from "./TradePrice";
@@ -17,8 +16,16 @@ export const STOCK_GRID =
 
 const MOBILE_BUTTON = "!min-h-11 !rounded-xl !text-sm whitespace-nowrap";
 
-function SizeLabel({ href, children }) {
+// With onClick (product page) the size opens the size popup, otherwise it links to the size page.
+function SizeLabel({ href, onClick, children }) {
     const className = "truncate text-[15px] lg:text-base font-bold leading-none text-white";
+    if (onClick) {
+        return (
+            <button type="button" onClick={onClick} className={clsx(className, "cursor-pointer underline decoration-white/20 underline-offset-4 transition-colors hover:text-orange-400 hover:decoration-orange-400/60")}>
+                {children}
+            </button>
+        );
+    }
     return href ? (
         <Link href={href} className={clsx(className, "transition-colors hover:text-orange-400")}>
             {children}
@@ -28,7 +35,7 @@ function SizeLabel({ href, children }) {
     );
 }
 
-function FitmentBadge({ position }) {
+export function FitmentBadge({ position }) {
     return (
         <Badge tone="zinc" bordered className="h-6 shrink-0 !py-0 text-[10px] uppercase tracking-wider">
             {position || "Front / Rear"}
@@ -65,8 +72,8 @@ function PriceCell({ size, tradePrice, isApproved, onLoginClick }) {
     return <TradePrice price={tradePrice ?? size.tradePrice} />;
 }
 
-// Mobile: one framed strip, same shape before and after login.
-function PriceStrip({ size, tradePrice, isApproved, onLoginClick }) {
+// Mobile row and size popup: one framed strip, same shape before and after login.
+export function PriceStrip({ size, tradePrice, isApproved, onLoginClick }) {
     const price = tradePrice ?? size.tradePrice;
     const showsPrice = isApproved && Boolean(price);
 
@@ -89,49 +96,59 @@ function PriceStrip({ size, tradePrice, isApproved, onLoginClick }) {
     );
 }
 
-function StockRow({ product, size, isApproved, tradePrice }) {
-    const add = useOrderListStore((s) => s.add);
-    const setQuantity = useOrderListStore((s) => s.setQuantity);
-    const remove = useOrderListStore((s) => s.remove);
-    const cartQty = useOrderListStore((s) => s.items.find((i) => i.id === size.id)?.quantity || 0);
-    const notify = useUiStore((s) => s.notify);
+// Add to Cart (or quantity once in the cart) + Order Now. Used by the mobile row and the size popup.
+export function CartActions({ cart, label, onOrder }) {
+    return (
+        <div className="grid grid-cols-2 gap-2.5">
+            {!cart.inCart ? (
+                <Button
+                    variant="outline"
+                    size="md"
+                    uppercase={false}
+                    full
+                    disabled={cart.unavailable}
+                    onClick={cart.addToCart}
+                    icon={<FiShoppingCart className="text-base" />}
+                    className={MOBILE_BUTTON}
+                >
+                    Add to Cart
+                </Button>
+            ) : (
+                <QuantityInput
+                    variant="orange"
+                    value={cart.quantity}
+                    min={1}
+                    max={cart.max}
+                    disabled={cart.unavailable}
+                    onChange={cart.setQuantity}
+                    onRemove={cart.removeLine}
+                    label={`Quantity for ${label}`}
+                    className="!h-11 w-full justify-between [&>input]:flex-1 [&>button]:w-11"
+                />
+            )}
+            <Button
+                variant="primary"
+                size="md"
+                uppercase={false}
+                full
+                disabled={cart.unavailable}
+                onClick={onOrder || cart.orderNow}
+                className={MOBILE_BUTTON}
+            >
+                Order Now
+            </Button>
+        </div>
+    );
+}
+
+function StockRow({ product, size, isApproved, tradePrice, onSelect }) {
     const openLogin = useUiStore((s) => s.openLogin);
-    const setOrderListOpen = useUiStore((s) => s.setOrderListOpen);
+    const cart = useCartLine(product, size, tradePrice);
+    const { unavailable, inCart } = cart;
 
     const href = tyreHref(product, size);
-    const unavailable = size.availability === "out_of_stock" || !(tradePrice ?? size.tradePrice);
-    const max = size.availability === "in_stock" && size.stock ? size.stock : 999;
-    const inCart = cartQty > 0;
     const shareTitle = `${product.name} ${size.size}`;
-
-    const removeLine = () => {
-        remove(size.id);
-        notify("info", `Removed ${product.name} (${size.size}) from cart.`);
-    };
-
-    const handleAddToCart = () => {
-        add(toLine(product, size, 1));
-        notify("success", `Added 1 × ${product.name} (${size.size}) to cart.`);
-    };
-
-    const orderNow = () => {
-        if (!inCart) add(toLine(product, size, 1));
-        setOrderListOpen(true);
-    };
-
-    const quantity = (className) => (
-        <QuantityInput
-            variant="orange"
-            value={cartQty}
-            min={1}
-            max={max}
-            disabled={unavailable}
-            onChange={(q) => setQuantity(size.id, q)}
-            onRemove={removeLine}
-            label={`Quantity for ${shareTitle}`}
-            className={className}
-        />
-    );
+    const select = onSelect ? () => onSelect(size) : undefined;
 
     const copyLink = href && <ShareButtons path={href} title={shareTitle} size="xs" iconOnly copyOnly />;
 
@@ -141,7 +158,7 @@ function StockRow({ product, size, isApproved, tradePrice }) {
             <div className="flex flex-col gap-3 md:hidden">
                 <div className="flex items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-2 [&>:first-child]:shrink-0 [&>:first-child]:overflow-visible">
-                        <SizeLabel href={href}>{size.size}</SizeLabel>
+                        <SizeLabel href={href} onClick={select}>{size.size}</SizeLabel>
                         <FitmentBadge position={size.position} />
                         {copyLink && <span className="hidden min-[360px]:inline-flex">{copyLink}</span>}
                     </div>
@@ -150,41 +167,13 @@ function StockRow({ product, size, isApproved, tradePrice }) {
 
                 <PriceStrip size={size} tradePrice={tradePrice} isApproved={isApproved} onLoginClick={openLogin} />
 
-                <div className="grid grid-cols-2 gap-2.5">
-                    {!inCart ? (
-                        <Button
-                            variant="outline"
-                            size="md"
-                            uppercase={false}
-                            full
-                            disabled={unavailable}
-                            onClick={handleAddToCart}
-                            icon={<FiShoppingCart className="text-base" />}
-                            className={MOBILE_BUTTON}
-                        >
-                            Add to Cart
-                        </Button>
-                    ) : (
-                        quantity("!h-11 w-full justify-between [&>input]:flex-1 [&>button]:w-11")
-                    )}
-                    <Button
-                        variant="primary"
-                        size="md"
-                        uppercase={false}
-                        full
-                        disabled={unavailable}
-                        onClick={orderNow}
-                        className={MOBILE_BUTTON}
-                    >
-                        Order Now
-                    </Button>
-                </div>
+                <CartActions cart={cart} label={shareTitle} />
             </div>
 
             {/* Tablet & desktop (md+) */}
             <div className={clsx("hidden md:grid items-center gap-4", STOCK_GRID)}>
                 <div className="flex min-w-0 items-center justify-center gap-2">
-                    <SizeLabel href={href}>{size.size}</SizeLabel>
+                    <SizeLabel href={href} onClick={select}>{size.size}</SizeLabel>
                     {copyLink}
                 </div>
                 <div className="justify-self-center">
@@ -203,7 +192,7 @@ function StockRow({ product, size, isApproved, tradePrice }) {
                             size="md"
                             uppercase={false}
                             disabled={unavailable}
-                            onClick={handleAddToCart}
+                            onClick={cart.addToCart}
                             icon={<FiShoppingCart />}
                             className="whitespace-nowrap"
                         >
@@ -211,9 +200,18 @@ function StockRow({ product, size, isApproved, tradePrice }) {
                             <span className="hidden xl:inline">Add to Cart</span>
                         </Button>
                     ) : (
-                        quantity()
+                        <QuantityInput
+                            variant="orange"
+                            value={cart.quantity}
+                            min={1}
+                            max={cart.max}
+                            disabled={unavailable}
+                            onChange={cart.setQuantity}
+                            onRemove={cart.removeLine}
+                            label={`Quantity for ${shareTitle}`}
+                        />
                     )}
-                    <Button variant="primary" size="md" uppercase={false} disabled={unavailable} onClick={orderNow} className="min-w-[4.5rem]">
+                    <Button variant="primary" size="md" uppercase={false} disabled={unavailable} onClick={cart.orderNow} className="min-w-[4.5rem]">
                         Order
                     </Button>
                 </div>

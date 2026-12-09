@@ -1,25 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { FaFileInvoice, FaHeadset, FaLayerGroup, FaShieldAlt, FaStore, FaTruck } from "react-icons/fa";
+import { FaHeadset, FaLayerGroup, FaStore } from "react-icons/fa";
+import { FOOTER_BADGES } from "@/constants/trust";
 import { stockHref } from "@/lib/catalog.utils";
 import { useAuthStore } from "@/store/authStore";
 import { useUiStore } from "@/store/uiStore";
 import BrandLockup from "./BrandLockup";
 import { ContactLinks, HubList, LinkColumn, SocialLinks } from "./ContactBlocks";
-
-const TRUST_BADGES = [
-    { icon: FaShieldAlt, label: "100% Genuine Products" },
-    { icon: FaFileInvoice, label: "GST Invoice" },
-    { icon: FaTruck, label: "Pan-India Delivery" },
-];
-
-const DEFAULT_SOCIALS = [
-    { platform: "instagram", label: "Instagram", href: "https://www.instagram.com/torque_block/?hl=en" },
-    { platform: "facebook", label: "Facebook", href: "https://www.facebook.com/torqueblock" },
-    { platform: "youtube", label: "YouTube", href: "https://www.youtube.com/@torqueblock" },
-    { platform: "linkedin", label: "LinkedIn", href: "https://in.linkedin.com/company/torque-block" },
-];
 
 export function FooterAccountLinks() {
     const router = useRouter();
@@ -54,7 +42,7 @@ export default function Footer({ settings, brands = [] }) {
                     </div>
                     <ContactLinks contact={settings.contact} />
                     <HubList hubs={settings.hubs} />
-                    <SocialLinks socials={settings?.socials?.length ? settings.socials : DEFAULT_SOCIALS} companyName={name} />
+                    <SocialLinks socials={settings.socials} companyName={name} />
                 </div>
 
                 <div className="flex flex-col">
@@ -78,9 +66,9 @@ export default function Footer({ settings, brands = [] }) {
                             © {new Date().getFullYear()} {name}. All Rights Reserved.
                         </p>
                         <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-                            {TRUST_BADGES.map(({ icon: Icon, label }) => (
+                            {FOOTER_BADGES.map(({ Icon, label }) => (
                                 <li key={label} className="flex items-center gap-2 text-xs text-zinc-300">
-                                    <Icon className="text-sm text-orange-500" />
+                                    <Icon aria-hidden="true" className="text-sm text-orange-500" />
                                     {label}
                                 </li>
                             ))}

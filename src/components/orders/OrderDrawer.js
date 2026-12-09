@@ -1,49 +1,49 @@
 "use client";
 
 import { FiArrowLeft } from "react-icons/fi";
-import { Button, Drawer } from "@/components/ui";
+// Direct file import (not the folder index): the site index imports Header, which imports orders.
+import BrandLockup from "@/components/site/BrandLockup";
+import { Button, Drawer, SectionLabel } from "@/components/ui";
+import { useSettings } from "@/context/SettingsContext";
 import { useCheckout } from "@/hooks/useCheckout";
 import { useUiStore } from "@/store/uiStore";
-import CartTitle from "./CartTitle";
+import { CartCountBadge } from "./CartTitle";
 import CheckoutFlow from "./CheckoutFlow";
 import OrderSuccessModal from "./OrderSuccessModal";
 
-const STEP_TITLES = {
-    credit: ["Pay on", "Credit", "Confirm your credit order", "items"],
-};
-
-function StepHeader({ step, units, hasItems, onBack }) {
-    const config = STEP_TITLES[step];
-    if (!config) return <CartTitle units={hasItems ? units : 0} />;
-
-    const [title, accent, subtitle, backTo] = config;
-    return (
-        <div className="flex items-center gap-2.5">
-            <Button
-                variant="secondary"
-                size="sm"
-                iconOnly
-                onClick={() => onBack(backTo)}
-                aria-label="Back"
-                icon={<FiArrowLeft size={16} />}
-            />
-            <div>
-                <h2 className="text-xs font-black tracking-widest uppercase text-white">
-                    {title} <span className="text-orange-500">{accent}</span>
-                </h2>
-                <p className="text-[11px] text-zinc-400">{subtitle}</p>
+// Step title in the side menu's section style.
+function StepLabel({ step, units, onBack }) {
+    if (step === "credit") {
+        return (
+            <div className="flex items-center gap-2.5">
+                <Button
+                    variant="secondary"
+                    size="sm"
+                    iconOnly
+                    onClick={() => onBack("items")}
+                    aria-label="Back to cart"
+                    icon={<FiArrowLeft size={16} />}
+                />
+                <SectionLabel className="!mb-0 flex-1">Pay on Credit</SectionLabel>
             </div>
-        </div>
+        );
+    }
+    return (
+        <SectionLabel className="!mb-0" trailing={<CartCountBadge units={units} className="normal-case tracking-normal" />}>
+            Shopping Cart
+        </SectionLabel>
     );
 }
 
-// Checkout drawer: items -> GoKwik popup, or items -> credit confirmation.
+// Checkout drawer, laid out like the side menu: items -> Razorpay popup, or items -> credit confirmation.
 export default function OrderDrawer() {
     const open = useUiStore((s) => s.orderListOpen);
     const setOpen = useUiStore((s) => s.setOrderListOpen);
+    const settings = useSettings();
     const close = () => setOpen(false);
 
     const checkout = useCheckout({ active: open, onOrderComplete: close });
+    const hasItems = checkout.items.length > 0;
 
     return (
         <>
@@ -51,15 +51,15 @@ export default function OrderDrawer() {
                 open={open}
                 onClose={close}
                 label="Shopping cart"
-                header={
-                    <StepHeader
-                        step={checkout.currentStep}
-                        units={checkout.units}
-                        hasItems={checkout.items.length > 0}
+                header={<BrandLockup name={settings.companyName} href={null} />}
+            >
+                <div className="shrink-0 px-4 pt-5">
+                    <StepLabel
+                        step={hasItems ? checkout.currentStep : "items"}
+                        units={hasItems ? checkout.units : 0}
                         onBack={checkout.setStep}
                     />
-                }
-            >
+                </div>
                 <CheckoutFlow checkout={checkout} onClose={close} />
             </Drawer>
 
