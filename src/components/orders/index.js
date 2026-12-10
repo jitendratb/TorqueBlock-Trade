@@ -2,6 +2,7 @@ export { default as CartLineItem } from "./CartLineItem";
 export { default as CartTitle, CartCountBadge } from "./CartTitle";
 export { default as CheckoutFlow } from "./CheckoutFlow";
 export { default as CreditStep } from "./CreditStep";
+export { default as CustomOrderCheckout } from "./CustomOrderCheckout";
 export { default as ItemsStep } from "./ItemsStep";
 export { default as OrderDrawer } from "./OrderDrawer";
 export { default as OrderCard } from "./OrderCard";

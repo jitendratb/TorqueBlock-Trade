@@ -7,8 +7,7 @@ import AuthService from "@/services/AuthService";
 import AddressService from "@/services/AddressService";
 import { trimValues } from "@/lib/formHelpers";
 
-// The access token is a JWT whose payload carries the user id (backend utils/auth.helper.js).
-const userIdFromToken = (token) => {
+export const userIdFromToken = (token) => {
     try {
         const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
         return JSON.parse(atob(payload)).userId || null;
