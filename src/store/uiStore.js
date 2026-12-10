@@ -10,8 +10,12 @@ export const useUiStore = create((set) => ({
     orderListOpen: false,
     menuOpen: false,
     verifyingPayment: false,
+    autoPayToken: null,
     toast: null,
 
+    // A custom order link opens the cart, which starts the online payment once the account has loaded.
+    startAutoPay: (autoPayToken) => set({ autoPayToken, orderListOpen: true, menuOpen: false }),
+    endAutoPay: () => set({ autoPayToken: null }),
     openLogin: () => set({ loginOpen: true, menuOpen: false }),
     closeLogin: () => set({ loginOpen: false }),
     setOrderListOpen: (orderListOpen) => set({ orderListOpen, menuOpen: false }),

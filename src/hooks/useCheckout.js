@@ -5,7 +5,7 @@ import { BILLING_FIELDS } from "@/constants/forms";
 import { useSettings } from "@/context/SettingsContext";
 import { splitGst } from "@/lib/format";
 import { branchToBilling, profileToBilling } from "@/lib/formHelpers";
-import { CREDIT_PAYMENT, ONLINE_PAYMENT } from "@/lib/orders";
+import { CREDIT_PAYMENT, ONLINE_PAYMENT, customLineTotal } from "@/lib/orders";
 import { useAccountStore, selectCanUseCredit, selectIsOwner, selectLockedBranch } from "@/store/accountStore";
 import { useAuthStore, selectIsApproved } from "@/store/authStore";
 import { useCatalogStore } from "@/store/catalogStore";
@@ -29,6 +29,8 @@ export function useCheckout({ active = true, onOrderComplete } = {}) {
     const loadTradePrices = useCatalogStore((s) => s.loadTradePrices);
     const loginOpen = useUiStore((s) => s.loginOpen);
     const notify = useUiStore((s) => s.notify);
+    const autoPayToken = useUiStore((s) => s.autoPayToken);
+    const endAutoPay = useUiStore((s) => s.endAutoPay);
 
     const account = useAccountStore((s) => s.account);
     const accountStatus = useAccountStore((s) => s.accountStatus);
@@ -53,8 +55,15 @@ export function useCheckout({ active = true, onOrderComplete } = {}) {
         }
     }, [active, isApproved, loadTradePrices, loadAccount]);
 
-    const lines = items.map((item) => ({ ...item, price: tradePrices?.[item.id] ?? null }));
-    const total = lines.reduce((sum, l) => sum + (l.price || 0) * l.quantity, 0);
+    const lines = items.map((item) => {
+        if (item.customOrderToken) {
+            const lineTotal = customLineTotal(item);
+            return { ...item, price: lineTotal / item.quantity, total: lineTotal };
+        }
+        const price = tradePrices?.[item.id] ?? null;
+        return { ...item, price, total: price == null ? null : price * item.quantity };
+    });
+    const total = lines.reduce((sum, l) => sum + (l.total || 0), 0);
     const units = lines.reduce((sum, l) => sum + l.quantity, 0);
 
     const creditUsable = canUseCredit && (account?.availableCredit || 0) >= total;
@@ -141,6 +150,20 @@ export function useCheckout({ active = true, onOrderComplete } = {}) {
         const timer = setTimeout(() => resumePayment(), 0);
         return () => clearTimeout(timer);
     }, [readyToResume]);
+
+    // A custom order link (/pay/[token]) has filled the cart: pay online as after login. Credit dealers choose in the cart.
+    const runAutoPay = useEffectEvent(() => {
+        endAutoPay();
+        const hasOrder = items.some((item) => item.customOrderToken === autoPayToken);
+        if (hasOrder && isApproved && accountStatus === "ready" && !account?.canOrderOnCredit) pay(false);
+    });
+
+    const readyToAutoPay = Boolean(autoPayToken) && active && Boolean(profile) && !loginOpen && (!isApproved || isSettled(accountStatus));
+    useEffect(() => {
+        if (!readyToAutoPay) return;
+        const timer = setTimeout(() => runAutoPay(), 0);
+        return () => clearTimeout(timer);
+    }, [readyToAutoPay]);
 
     return {
         items,

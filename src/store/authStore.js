@@ -46,6 +46,8 @@ export const useAuthStore = create(
                 set({ status: "loading" });
                 try {
                     const profile = await AuthService.fetchProfile(userId);
+                    // The session changed while loading (e.g. an order link signed in another dealer).
+                    if (userIdFromToken(get().token || "") !== userId) return get().profile;
                     set({ profile, status: "ready" });
                     return profile;
                 } catch (err) {

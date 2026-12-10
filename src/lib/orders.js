@@ -5,6 +5,12 @@ export const ONLINE_PAYMENT = "Razorpay";
 
 export const isCreditPayment = (paymentMethod) => String(paymentMethod || "").toLowerCase().includes("credit");
 
+
+export const customLineTotal = ({ quantity, customQuantity, customPrice, extraUnitPrice }) => {
+    const customUnits = Math.min(quantity, customQuantity);
+    return customUnits * customPrice + (quantity - customUnits) * (extraUnitPrice || 0);
+};
+
 const CONFIRMED_STATUSES = new Set([
     "confirmed",
     "processing",

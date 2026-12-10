@@ -16,7 +16,12 @@ function SpecTag({ children }) {
 // One cart line: product tile, name, size/position tags, quantity stepper and line total.
 function CartLineItem({ line, onQuantity, onRemove }) {
     const hasPrice = line.price != null;
-    const lineTotal = hasPrice ? line.price * line.quantity : null;
+    const lineTotal = line.total ?? (hasPrice ? line.price * line.quantity : null);
+    // Units beyond a custom order's quantity cost the trade price, so one "each" price would be wrong.
+    const extraUnits = line.customOrderToken ? line.quantity - line.customQuantity : 0;
+    const priceNote = extraUnits > 0
+        ? `${line.customQuantity} × ${formatINR(line.customPrice)} + ${extraUnits} × ${formatINR(line.extraUnitPrice)}`
+        : line.quantity > 1 ? `${formatINR(line.price)} each` : null;
 
     return (
         <article className="group relative flex gap-2.5 rounded-xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-2.5 transition-colors duration-300 hover:border-orange-500/40">
@@ -66,7 +71,7 @@ function CartLineItem({ line, onQuantity, onRemove }) {
                     {hasPrice ? (
                         <div className="text-right leading-tight">
                             <p className="text-[13px] font-black text-white">{formatINR(lineTotal)}</p>
-                            {line.quantity > 1 && <p className="text-[10px] text-zinc-500">{formatINR(line.price)} each</p>}
+                            {priceNote && <p className="text-[10px] text-zinc-500">{priceNote}</p>}
                         </div>
                     ) : (
                         <span className="text-[10px] font-semibold text-zinc-400">Price on approval</span>
