@@ -48,7 +48,7 @@ export default function BusinessAccount() {
     return (
         <div className="space-y-4 sm:space-y-5">
             <header className="flex items-center gap-3 sm:gap-4">
-                <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-orange-500/30 bg-orange-500/15 text-xl font-black uppercase text-orange-400 sm:h-14 sm:w-14 sm:text-2xl">
+                <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-orange-500/30 bg-orange-500/15 text-xl font-black uppercase text-orange-500 sm:h-14 sm:w-14 sm:text-2xl">
                     {businessName.charAt(0)}
                 </span>
                 <div className="min-w-0">

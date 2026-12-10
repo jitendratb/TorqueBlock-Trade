@@ -12,7 +12,7 @@ const STYLES = {
     },
     orange: {
         wrap: "h-9 sm:h-10 rounded-xl border-orange-500/60 bg-orange-500/10 shadow-sm",
-        btn: "w-8 sm:w-9 text-orange-400 hover:bg-orange-500/20 hover:text-white",
+        btn: "w-8 sm:w-9 text-orange-500 hover:bg-orange-500/20 hover:text-white",
         input: "w-8 sm:w-9 text-xs sm:text-sm",
         iconSize: 12,
     },
@@ -25,7 +25,7 @@ const STYLES = {
     },
     compact: {
         wrap: "h-7 rounded-lg border-orange-500/40 bg-white/[0.05] px-0.5 shadow-sm",
-        btn: "h-6 w-6 rounded bg-white/5 text-zinc-300 hover:bg-orange-500/20 hover:text-orange-400 active:scale-95",
+        btn: "h-6 w-6 rounded bg-white/5 text-zinc-300 hover:bg-orange-500/20 hover:text-orange-500 active:scale-95",
         input: "w-7 text-xs",
         iconSize: 10,
     },

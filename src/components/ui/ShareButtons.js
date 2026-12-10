@@ -118,7 +118,7 @@ export default function ShareButtons({
                     >
                         <MenuItem
                             onClick={pickAction(copy)}
-                            icon={copied ? <FiCheck className="text-lg text-emerald-400" /> : <FiLink className="text-lg text-orange-400" />}
+                            icon={copied ? <FiCheck className="text-lg text-emerald-400" /> : <FiLink className="text-lg text-orange-500" />}
                         >
                             {copied ? "Link Copied" : "Copy Product Link"}
                         </MenuItem>
@@ -145,7 +145,7 @@ export default function ShareButtons({
                     className={buttonClassName}
                     aria-label={`Share ${title}`}
                     title="Share"
-                    icon={<FiShare2 className="text-orange-400" />}
+                    icon={<FiShare2 className="text-orange-500" />}
                 >
                     {label("Share")}
                 </Button>
@@ -159,7 +159,7 @@ export default function ShareButtons({
                 className={buttonClassName}
                 aria-label={`Copy link to ${title}`}
                 title="Copy link"
-                icon={copied ? <FiCheck className="text-emerald-400" /> : <FiLink className="text-orange-400" />}
+                icon={copied ? <FiCheck className="text-emerald-400" /> : <FiLink className="text-orange-500" />}
             >
                 {label(copied ? "Copied" : "Copy link")}
             </Button>

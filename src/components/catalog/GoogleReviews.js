@@ -14,7 +14,7 @@ function ReviewerAvatar({ src, name }) {
         return (
             <span
                 aria-hidden="true"
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-orange-500/15 text-sm font-bold text-orange-400 ring-1 ring-orange-500/30"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-orange-500/15 text-sm font-bold text-orange-500 ring-1 ring-orange-500/30"
             >
                 {initial}
             </span>
@@ -55,7 +55,7 @@ export default function GoogleReviews({ data }) {
             <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
                 <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
                     <div>
-                        <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-orange-400">
+                        <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-orange-500">
                             <FcGoogle aria-hidden="true" className="text-base" />
                             Verified Google Reviews
                         </p>
@@ -94,7 +94,7 @@ export default function GoogleReviews({ data }) {
                                 className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-white transition hover:border-orange-500/50 hover:bg-orange-500/10"
                             >
                                 View on Google
-                                <FaExternalLinkAlt aria-hidden="true" className="text-[10px] text-orange-400" />
+                                <FaExternalLinkAlt aria-hidden="true" className="text-[10px] text-orange-500" />
                             </a>
                         )}
                     </div>

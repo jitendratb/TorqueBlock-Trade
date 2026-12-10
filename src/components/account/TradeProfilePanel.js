@@ -2,95 +2,26 @@
 
 import { useState } from "react";
 import clsx from "clsx";
-import { FiEdit2, FiSave } from "react-icons/fi";
-import { Button, DetailList, FormActions, FormError, FormFields, Notice, PanelHeader } from "@/components/ui";
-import { ACCOUNT_FIELDS, DETAILS_FIELDS } from "@/constants/forms";
-import { useAsyncAction } from "@/hooks/useAsyncAction";
-import { useForm } from "@/hooks/useForm";
+import { FaWhatsapp } from "react-icons/fa";
+import { FiEdit2 } from "react-icons/fi";
+import { Button, DetailList, Notice, PanelHeader } from "@/components/ui";
+import { useSettings } from "@/context/SettingsContext";
 import { useIsTradeVerified } from "@/hooks/useIsTradeVerified";
-import { accountToForm, formatAddress, profileToBilling } from "@/lib/formHelpers";
-import { updateBusinessAccount } from "@/services/AccountService";
-import { useAccountStore, selectIsOwner } from "@/store/accountStore";
+import { whatsappLink } from "@/lib/format";
+import { formatAddress } from "@/lib/formHelpers";
+import { useAccountStore } from "@/store/accountStore";
 import { useAuthStore, selectHasDetails } from "@/store/authStore";
-import { useUiStore } from "@/store/uiStore";
+import DetailsForm from "./DetailsForm";
 
-function DetailsForm({ onDone }) {
-    const profile = useAuthStore((s) => s.profile);
-    const saveDetails = useAuthStore((s) => s.saveDetails);
-    const account = useAccountStore((s) => s.account);
-    const notify = useUiStore((s) => s.notify);
-    const { values, errors, onChange, validate } = useForm(() => profileToBilling(profile, account));
-    const { run, busy, error, setError } = useAsyncAction();
-
-    const submit = (e) => {
-        e.preventDefault();
-        if (!validate(DETAILS_FIELDS)) return setError("Please fix the highlighted fields.");
-
-        run(() => saveDetails(values), {
-            fallback: "Could not save your details. Please try again.",
-            onSuccess: () => {
-                notify("success", "Your details are updated.");
-                onDone();
-            },
-        });
-    };
-
-    return (
-        <form onSubmit={submit} className="space-y-4">
-            <FormFields fields={DETAILS_FIELDS} values={values} errors={errors} onChange={onChange} idPrefix="profile-" />
-            <Notice>This address is used for billing and delivery on all your orders.</Notice>
-            <FormError>{error}</FormError>
-            <FormActions onCancel={onDone} busy={busy} submitLabel="Save Details" icon={<FiSave />} />
-        </form>
-    );
-}
-
-function AccountForm({ onDone }) {
-    const account = useAccountStore((s) => s.account);
-    const refresh = useAccountStore((s) => s.refresh);
-    const loadProfile = useAuthStore((s) => s.loadProfile);
-    const notify = useUiStore((s) => s.notify);
-    const { values, errors, onChange, validate } = useForm(() => accountToForm(account));
-    const { run, busy, error, setError } = useAsyncAction();
-
-    // Accounts created from the dashboard can have a type that is not in the portal's list.
-    const fields = ACCOUNT_FIELDS.map((field) =>
-        field.name === "businessType" && account.businessType && !field.options.includes(account.businessType)
-            ? { ...field, options: [account.businessType, ...field.options] }
-            : field
-    );
-
-    const submit = (e) => {
-        e.preventDefault();
-        if (!validate(fields)) return setError("Please fix the highlighted fields.");
-
-        run(() => updateBusinessAccount(values), {
-            fallback: "Could not save your business account. Please try again.",
-            onSuccess: async () => {
-                notify("success", "Your business account is updated.");
-                await Promise.all([refresh(), loadProfile()]);
-                onDone();
-            },
-        });
-    };
-
-    return (
-        <form onSubmit={submit} className="space-y-4">
-            <FormFields fields={fields} values={values} errors={errors} onChange={onChange} idPrefix="account-" />
-            <FormError>{error}</FormError>
-            <FormActions onCancel={onDone} busy={busy} submitLabel="Save Account" icon={<FiSave />} />
-        </form>
-    );
-}
+const ACCOUNT_CHANGE_MESSAGE = "Hi Torque Block! I would like to update my trade business account details.";
 
 export default function TradeProfilePanel() {
     const profile = useAuthStore((s) => s.profile);
     const hasDetails = useAuthStore(selectHasDetails);
     const account = useAccountStore((s) => s.account);
     const accountStatus = useAccountStore((s) => s.accountStatus);
-    const isOwner = useAccountStore(selectIsOwner);
     const [editing, setEditing] = useState(false);
-    const [editingAccount, setEditingAccount] = useState(false);
+    const { contact } = useSettings();
     const verified = useIsTradeVerified();
 
     if (!hasDetails) {
@@ -112,30 +43,28 @@ export default function TradeProfilePanel() {
                 <section className="min-w-0 space-y-4">
                     <PanelHeader
                         title="Business Account"
-                        description={isOwner ? "Printed on every invoice." : "Printed on every invoice. Only the account owner can change it."}
+                        description="Printed on every invoice. Managed by Torque Block."
                         action={
-                            isOwner &&
-                            !editingAccount && (
-                                <Button variant="soft" size="sm" icon={<FiEdit2 size={13} />} onClick={() => setEditingAccount(true)}>
-                                    Edit Account
-                                </Button>
-                            )
+                            <Button
+                                href={whatsappLink(contact.whatsapp, ACCOUNT_CHANGE_MESSAGE)}
+                                variant="soft"
+                                size="sm"
+                                icon={<FaWhatsapp size={13} />}
+                            >
+                                Request a Change
+                            </Button>
                         }
                     />
-                    {editingAccount ? (
-                        <AccountForm onDone={() => setEditingAccount(false)} />
-                    ) : (
-                        <DetailList
-                            items={[
-                                ["Business", account.businessName],
-                                ["Business type", account.businessType],
-                                ["GSTIN", account.gstin],
-                                ["Contact number", account.contactNumber],
-                                ["Account owner", account.primaryOwner?.name || account.primaryOwner?.phone],
-                                ["Billing address", formatAddress(account.billingAddress), true],
-                            ]}
-                        />
-                    )}
+                    <DetailList
+                        items={[
+                            ["Business", account.businessName],
+                            ["Business type", account.businessType],
+                            ["GSTIN", account.gstin],
+                            ["Contact number", account.contactNumber],
+                            ["Account owner", account.primaryOwner?.name || account.primaryOwner?.phone],
+                            ["Billing address", formatAddress(account.billingAddress), true],
+                        ]}
+                    />
                 </section>
             )}
 

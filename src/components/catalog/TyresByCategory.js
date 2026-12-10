@@ -11,7 +11,7 @@ import { selectIsApproved, useAuthStore } from "@/store/authStore";
 import { useCatalogStore } from "@/store/catalogStore";
 import CategoryTyreCard from "./CategoryTyreCard";
 
-const CATEGORY_COLORS = ["#f97316", "#3b82f6", "#10b981", "#8b5cf6", "#ec4899", "#eab308"];
+const CATEGORY_COLORS = ["#ff6900", "#3b82f6", "#10b981", "#8b5cf6", "#ec4899", "#eab308"];
 
 const TRADE_ASSURANCE_CARDS = [
     {
@@ -151,12 +151,12 @@ export default function TyresByCategory({ stock }) {
                     <div className="relative z-10 max-w-2xl">
                         <div className="mb-4 flex items-center gap-3">
                             <span className="flex items-center gap-1.5 rounded-sm border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-medium uppercase text-zinc-300 backdrop-blur-sm">
-                                <HiSparkles aria-hidden="true" className="text-orange-400" />
+                                <HiSparkles aria-hidden="true" className="text-orange-500" />
                                 Exclusive Collection
                             </span>
                         </div>
 
-                        <h1 className="bg-gradient-to-r from-white via-white to-orange-400 bg-clip-text text-2xl md:text-4xl font-black uppercase leading-none tracking-tighter text-transparent drop-shadow-md">
+                        <h1 className="bg-gradient-to-r from-white via-white to-orange-500 bg-clip-text text-2xl md:text-4xl font-black uppercase leading-none tracking-tighter text-transparent drop-shadow-md">
                             Motorcycle Tyres
                         </h1>
 
@@ -174,8 +174,8 @@ export default function TyresByCategory({ stock }) {
                                 <FiShield className="text-xl text-zinc-300" />
                             </div>
                         </div>
-                        <div className="flex h-24 w-24 items-center justify-center rounded-[2rem] border border-orange-500/30 bg-gradient-to-br from-orange-500/20 to-orange-500/5 backdrop-blur-2xl shadow-[0_0_40px_rgba(249,115,22,0.2)]">
-                            <MdTwoWheeler className="text-5xl text-orange-400 drop-shadow-[0_0_15px_rgba(249,115,22,0.4)]" />
+                        <div className="flex h-24 w-24 items-center justify-center rounded-[2rem] border border-orange-500/30 bg-gradient-to-br from-orange-500/20 to-orange-500/5 backdrop-blur-2xl shadow-[0_0_40px_rgba(255,105,0,0.2)]">
+                            <MdTwoWheeler className="text-5xl text-orange-500 drop-shadow-[0_0_15px_rgba(255,105,0,0.4)]" />
                         </div>
                     </div>
                 </div>
@@ -225,7 +225,7 @@ export default function TyresByCategory({ stock }) {
 
                                         <Link
                                             href={stockHref({ category: section.name })}
-                                            className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-400 transition-colors hover:text-orange-300"
+                                            className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-500 transition-colors"
                                         >
                                             <span>View All</span>
                                             <FiArrowRight aria-hidden="true" />
@@ -254,7 +254,7 @@ export default function TyresByCategory({ stock }) {
 
                     <section className="space-y-8 rounded-3xl border border-white/10 bg-white/[0.06] p-4 md:p-6 backdrop-blur-xl shadow-2xl">
                         <div className="max-w-3xl space-y-2.5">
-                            <span className="text-[10px] font-black uppercase tracking-[0.25em] text-orange-400">
+                            <span className="text-[10px] font-black uppercase tracking-[0.25em] text-orange-500">
                                 India&apos;s Official Performance Tyre Trade Hub
                             </span>
                             <h2 className="text-xl md:text-3xl font-black uppercase tracking-tight text-white">
@@ -288,7 +288,7 @@ export default function TyresByCategory({ stock }) {
                             <div className="overflow-x-auto rounded-2xl border border-white/10 bg-white/5">
                                 <table className="w-full min-w-[600px] border-collapse text-left text-xs text-zinc-300">
                                     <thead>
-                                        <tr className="border-b border-white/10 bg-white/5 text-[10px] uppercase tracking-wider text-orange-400">
+                                        <tr className="border-b border-white/10 bg-white/5 text-[10px] uppercase tracking-wider text-orange-500">
                                             <th className="px-4 py-3">Category</th>
                                             <th className="px-4 py-3">Riding Intent</th>
                                             <th className="px-4 py-3">Key Technologies</th>
@@ -301,7 +301,7 @@ export default function TyresByCategory({ stock }) {
                                                 <td className="px-4 py-3 font-bold uppercase text-white">{row.category}</td>
                                                 <td className="px-4 py-3">{row.intent}</td>
                                                 <td className="px-4 py-3">{row.tech}</td>
-                                                <td className="px-4 py-3 font-semibold text-orange-400">{row.models}</td>
+                                                <td className="px-4 py-3 font-semibold text-orange-500">{row.models}</td>
                                             </tr>
                                         ))}
                                     </tbody>

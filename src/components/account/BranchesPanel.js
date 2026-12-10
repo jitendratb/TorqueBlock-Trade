@@ -2,118 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { FiMapPin, FiPlus } from "react-icons/fi";
-import { AsyncContent, Badge, Button, Card, ConfirmInline, FormActions, FormError, FormFields, PanelHeader, RowActions } from "@/components/ui";
-import { ADDRESS_FIELDS, ADDRESS_KEYS } from "@/constants/forms";
+import { AsyncContent, Badge, Button, ConfirmInline, PanelHeader, RowActions } from "@/components/ui";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
-import { useForm } from "@/hooks/useForm";
 import { formatDate, formatINR } from "@/lib/format";
-import { formatAddress, trimValues } from "@/lib/formHelpers";
-import { addBranch, removeBranch, updateBranch } from "@/services/AccountService";
+import { formatAddress } from "@/lib/formHelpers";
+import { removeBranch } from "@/services/AccountService";
 import { useAccountStore, selectIsOwner } from "@/store/accountStore";
 import { useUiStore } from "@/store/uiStore";
-
-const BRANCH_CODE = /^[A-Z0-9_-]{1,20}$/;
-
-const CODE_FIELD = {
-    name: "branchCode",
-    label: "Branch code",
-    placeholder: "e.g. KOR",
-    maxLength: 20,
-    upper: true,
-    required: true,
-};
-
-const DETAIL_FIELDS = [
-    { name: "branchName", label: "Branch name", placeholder: "e.g. Koramangala Store", required: true },
-    { name: "contactPerson", label: "Contact person", placeholder: "Optional" },
-    { name: "phone", label: "Phone", placeholder: "10-digit mobile", type: "tel", inputMode: "numeric", maxLength: 10, digits: true },
-    { name: "email", label: "Email", placeholder: "Optional", type: "email" },
-    { name: "gstin", label: "GSTIN", placeholder: "If different from head office", maxLength: 15, upper: true, span: true },
-    ...ADDRESS_FIELDS,
-];
-
-const toForm = (branch) => ({
-    branchCode: branch?.branchCode || "",
-    branchName: branch?.branchName || "",
-    contactPerson: branch?.contactPerson || "",
-    phone: branch?.phone || "",
-    email: branch?.email || "",
-    gstin: branch?.gstin || "",
-    ...Object.fromEntries(ADDRESS_KEYS.map((key) => [key, branch?.address?.[key] || ""])),
-});
-
-const DETAIL_KEYS = ["branchName", "contactPerson", "phone", "email", "gstin"];
-
-const addressChanged = (values, branch) =>
-    ADDRESS_KEYS.some((key) => String(values[key] ?? "").trim() !== (branch?.address?.[key] || ""));
-
-// Extra rules for a new branch code on top of the field rules.
-const branchCodeError = (code) => {
-    if (code === "ALL") return '"ALL" is reserved. Choose another code.';
-    if (code && !BRANCH_CODE.test(code)) return 'Use letters, numbers, "-" or "_" (up to 20 characters).';
-    return null;
-};
-
-function BranchForm({ branch, onDone }) {
-    const refresh = useAccountStore((s) => s.refresh);
-    const notify = useUiStore((s) => s.notify);
-    const isEdit = Boolean(branch);
-    const fields = isEdit ? DETAIL_FIELDS : [CODE_FIELD, ...DETAIL_FIELDS];
-    const { values, errors, onChange, validate } = useForm(() => toForm(branch));
-    const { run, busy, error } = useAsyncAction();
-
-    const submit = (e) => {
-        e.preventDefault();
-        const address = trimValues(values, ADDRESS_KEYS);
-        // Editing a branch that never had an address: the address fields stay optional.
-        const skipAddress = isEdit && !branch.address && Object.values(address).every((v) => !v);
-        const code = values.branchCode.trim();
-        const codeError = isEdit ? null : branchCodeError(code);
-        const valid = validate(
-            skipAddress ? fields.filter((f) => !ADDRESS_KEYS.includes(f.name)) : fields,
-            codeError ? { branchCode: codeError } : {}
-        );
-        if (!valid) return;
-
-        const payload = {
-            ...trimValues(values, DETAIL_KEYS),
-            ...(!isEdit || addressChanged(values, branch) ? { address } : {}),
-        };
-
-        run(() => (isEdit ? updateBranch(branch.branchCode, payload) : addBranch({ branchCode: code, ...payload })), {
-            fallback: "Could not save the branch.",
-            onSuccess: async (res) => {
-                notify("success", res?.message || `Branch ${payload.branchName} saved.`);
-                await refresh();
-                onDone();
-            },
-        });
-    };
-
-    return (
-        <Card variant="glass" className="shadow-sm">
-            <form onSubmit={submit} className="space-y-4">
-                {isEdit && (
-                    <p className="text-xs font-bold text-zinc-300">
-                        Editing{" "}
-                        <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px]">
-                            {branch.branchCode}
-                        </span>
-                    </p>
-                )}
-                <FormFields
-                    fields={fields}
-                    values={values}
-                    errors={errors}
-                    onChange={onChange}
-                    idPrefix={isEdit ? `branch-${branch.branchCode}-` : "branch-"}
-                />
-                <FormError>{error}</FormError>
-                <FormActions onCancel={onDone} busy={busy} submitLabel={isEdit ? "Save Branch" : "Add Branch"} />
-            </form>
-        </Card>
-    );
-}
+import BranchForm from "./BranchForm";
 
 function BranchCard({ branch, canManage, onEdit }) {
     const refresh = useAccountStore((s) => s.refresh);
@@ -140,7 +36,7 @@ function BranchCard({ branch, canManage, onEdit }) {
         <li className="space-y-2 rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-sm hover:bg-white/[0.07] transition-colors p-3.5 text-xs shadow-sm">
             <div className="flex items-start justify-between gap-2">
                 <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm font-black text-white">
-                    <FiMapPin className="shrink-0 text-orange-400" /> <span className="break-words">{branch.branchName}</span>
+                    <FiMapPin className="shrink-0 text-orange-500" /> <span className="break-words">{branch.branchName}</span>
                     <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-zinc-300">
                         {branch.branchCode}
                     </span>

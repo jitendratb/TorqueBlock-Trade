@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { formatINR, formatPercent } from "@/lib/format";
+import { formatINR } from "@/lib/format";
 
 const Row = ({ label, value, valueClass = "text-base text-white" }) => (
     <div className="flex items-center justify-between gap-3">
@@ -14,9 +14,9 @@ export default function OrderSummary({ totals, gstRate }) {
             <dl className="space-y-2">
                 <Row label="Total" value={formatINR(totals.total)} />
             </dl>
-            <p className="text-[11px] text-zinc-400">
+            {/* <p className="text-[11px] text-zinc-400">
                 Includes GST @ {formatPercent(gstRate)}: {formatINR(totals.gst)} (taxable {formatINR(totals.taxable)})
-            </p>
+            </p> */}
         </div>
     );
 }

@@ -21,13 +21,13 @@ function SizeLabel({ href, onClick, children }) {
     const className = "truncate text-[15px] lg:text-base font-bold leading-none text-white";
     if (onClick) {
         return (
-            <button type="button" onClick={onClick} className={clsx(className, "cursor-pointer underline decoration-white/20 underline-offset-4 transition-colors hover:text-orange-400 hover:decoration-orange-400/60")}>
+            <button type="button" onClick={onClick} className={clsx(className, "cursor-pointer underline decoration-white/20 underline-offset-4 transition-colors hover:text-orange-500 hover:decoration-orange-500/60")}>
                 {children}
             </button>
         );
     }
     return href ? (
-        <Link href={href} className={clsx(className, "transition-colors hover:text-orange-400")}>
+        <Link href={href} className={clsx(className, "transition-colors hover:text-orange-500")}>
             {children}
         </Link>
     ) : (
@@ -84,7 +84,7 @@ export function PriceStrip({ size, tradePrice, isApproved, onLoginClick }) {
                 showsPrice ? "border-orange-500/25 bg-orange-500/[0.07]" : "border-white/[0.06] bg-white/[0.03]"
             )}
         >
-            <span className={clsx("text-[10px] font-bold uppercase tracking-[0.14em]", showsPrice ? "text-orange-400" : "text-zinc-500")}>
+            <span className={clsx("text-[10px] font-bold uppercase tracking-[0.14em]", showsPrice ? "text-orange-500" : "text-zinc-500")}>
                 Trade price
             </span>
             {isApproved ? (

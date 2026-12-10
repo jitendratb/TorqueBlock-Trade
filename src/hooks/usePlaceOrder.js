@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useUiStore } from "@/store/uiStore";
 import { useAuthStore } from "@/store/authStore";
-import { ensureTradeAddress } from "@/services/AddressService";
+import { ensureBranchAddress, ensureTradeAddress } from "@/services/AddressService";
 import { fetchOutOfStockIds } from "@/services/CatalogService";
 import { createOrder, verifyOrderPayment } from "@/services/OrderService";
 import { formatOrderId } from "@/lib/format";
@@ -42,7 +42,8 @@ export function usePlaceOrder() {
     }, [token, profile, notify, openLogin, setOrderListOpen, router]);
 
     const placeOrder = useCallback(
-        async (lines, billing, paymentMethod = ONLINE_PAYMENT, branchId = null) => {
+        // delivery: { branchId, toBranch } — toBranch delivers to that branch's own address instead of the head office.
+        async (lines, billing, paymentMethod = ONLINE_PAYMENT, { branchId = null, toBranch = false } = {}) => {
             if (!lines.length || !ensureCanOrder()) return null;
 
             const isCredit = isCreditPayment(paymentMethod);
@@ -63,7 +64,7 @@ export function usePlaceOrder() {
                     return null;
                 }
 
-                const address = await ensureTradeAddress(billing, profile.address);
+                const address = toBranch ? await ensureBranchAddress(billing) : await ensureTradeAddress(billing, profile.address);
                 const res = await createOrder({
                     paymentMethod: isCredit ? CREDIT_PAYMENT : ONLINE_PAYMENT,
                     addressId: address.id,
@@ -111,7 +112,7 @@ export function usePlaceOrder() {
                             email: billing.email || profile.email || "",
                             contact: billing.phone || profile.phone || "",
                         },
-                        theme: { color: "#f97316" },
+                        theme: { color: "#ff6900" },
                         handler: async (response) => {
                             setVerifyingPayment(true);
                             try {

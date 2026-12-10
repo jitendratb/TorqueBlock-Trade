@@ -5,7 +5,7 @@ import clsx from "clsx";
 const TONES = {
     orange: {
         active: "bg-gradient-to-br from-orange-500/15 via-white/[0.04] to-transparent border-orange-500/40 shadow-orange-500/10 ring-1 ring-orange-500/30",
-        icon: "bg-orange-500/15 border-orange-500/30 text-orange-400",
+        icon: "bg-orange-500/15 border-orange-500/30 text-orange-500",
     },
     sky: {
         active: "bg-gradient-to-br from-sky-500/15 via-white/[0.04] to-transparent border-sky-500/40 shadow-sky-500/10 ring-1 ring-sky-500/30",

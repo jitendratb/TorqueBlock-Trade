@@ -64,7 +64,7 @@ export default function Drawer({
             >
                 <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-br from-purple-500/[0.03] via-cyan-500/[0.02] to-yellow-500/[0.03] opacity-80 mix-blend-screen" />
                 <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
-                <span aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 h-96 w-96 rounded-full bg-[radial-gradient(closest-side,rgba(249,115,22,0.05),transparent)]" />
+                <span aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 h-96 w-96 rounded-full bg-[radial-gradient(closest-side,rgba(255,105,0,0.05),transparent)]" />
 
                 <div className="relative z-10 flex shrink-0 items-center justify-between border-b border-white/[0.06] px-4 py-4">
                     {header}

@@ -4,33 +4,33 @@ import Spinner from "./Spinner";
 
 // Filled / bordered "box" buttons.
 const VARIANTS = {
-    primary: "bg-orange-500 text-white hover:bg-orange-600 shadow-md shadow-orange-500/20",
+    primary: "bg-orange-500 text-white shadow-md shadow-orange-500/20 hover:brightness-110",
     brand: "bg-[#A35229] text-white hover:bg-[#8F4420] shadow-lg shadow-[#A35229]/25",
-    gradient: "bg-gradient-to-r from-orange-500 to-amber-500 text-white hover:from-orange-600 hover:to-amber-600 shadow-[0_4px_20px_rgba(249,115,22,0.15)] hover:shadow-[0_4px_30px_rgba(249,115,22,0.35)]",
+    gradient: "bg-gradient-to-r from-orange-500 to-amber-500 text-white hover:to-amber-600 shadow-[0_4px_20px_rgba(255,105,0,0.15)] hover:shadow-[0_4px_30px_rgba(255,105,0,0.35)]",
     secondary: "bg-white/10 text-white hover:bg-white/20 border border-white/10",
-    outline: "border border-orange-500 text-orange-400 hover:bg-orange-500 hover:text-white",
+    outline: "border border-orange-500 text-orange-500 hover:bg-orange-500 hover:text-white",
     // Tinted orange action that fills on hover (panel header actions).
-    soft: "border border-orange-500/30 bg-orange-500/10 text-orange-400 hover:border-orange-500 hover:bg-orange-500 hover:text-white shadow-sm shadow-orange-500/10",
+    soft: "border border-orange-500/30 bg-orange-500/10 text-orange-500 hover:border-orange-500 hover:bg-orange-500 hover:text-white shadow-sm shadow-orange-500/10",
     ghost: "border border-white/15 text-zinc-300 hover:bg-white/5 hover:text-white",
     // Frosted glass — header / overlay controls.
     glass: "border border-white/20 bg-white/[0.08] text-white backdrop-blur-sm hover:bg-white/[0.16] hover:border-white/30 shadow-sm",
     // Low-emphasis bordered button (filters, "clear all", logout).
     subtle: "border border-white/10 bg-white/5 text-zinc-200 hover:bg-white/15 hover:text-white",
     // Quiet icon actions: edit (orange hover) / delete (red hover).
-    muted: "border border-white/10 bg-white/[0.04] text-zinc-400 hover:border-orange-500/30 hover:bg-orange-500/10 hover:text-orange-400",
+    muted: "border border-white/10 bg-white/[0.04] text-zinc-400 hover:border-orange-500/30 hover:bg-orange-500/10 hover:text-orange-500",
     "muted-danger": "border border-white/10 bg-white/[0.04] text-zinc-400 hover:border-red-500/30 hover:bg-red-500/10 hover:text-red-400",
     danger: "bg-red-600 text-white hover:bg-red-500 shadow-sm shadow-red-600/20",
     // Header bar controls (login / cart / menu): transparent with an outline, like the main website header.
     header: "!h-10 !min-h-10 !rounded-xl border border-white/30 bg-transparent text-white hover:border-white/50 hover:bg-white/10",
     // Header call to action (register): the main website orange (orange-500), same height as `header`.
-    "header-cta": "!h-10 !min-h-10 !rounded-xl bg-orange-500 text-white shadow-lg shadow-orange-500/20 hover:bg-orange-600",
+    "header-cta": "!h-10 !min-h-10 !rounded-xl bg-orange-500 text-white shadow-lg shadow-orange-500/20 hover:brightness-110",
     // Dark round controls laid over images (carousel arrows, close preview).
-    overlay: "border border-white/20 bg-black/75 text-white backdrop-blur-sm shadow-md hover:border-orange-500 hover:text-orange-400",
+    overlay: "border border-white/20 bg-black/75 text-white backdrop-blur-sm shadow-md hover:border-orange-500 hover:text-orange-500",
 };
 
 // Inline text buttons — no box, no padding.
 const TEXT_VARIANTS = {
-    link: "text-orange-400 hover:text-orange-300",
+    link: "text-orange-500",
     text: "text-zinc-400 hover:text-white",
 };
 

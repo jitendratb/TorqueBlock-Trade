@@ -7,7 +7,7 @@ export function CartCountBadge({ units = 0, className }) {
     return (
         <span
             className={clsx(
-                "shrink-0 rounded-lg border border-orange-500/20 bg-orange-500/10 px-2 py-0.5 text-[10px] font-black text-orange-400",
+                "shrink-0 rounded-lg border border-orange-500/20 bg-orange-500/10 px-2 py-0.5 text-[10px] font-black text-orange-500",
                 className
             )}
         >

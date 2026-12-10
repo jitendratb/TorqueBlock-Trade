@@ -97,11 +97,11 @@ a,
 
 /* Smooth color fade-in on hover */
 .custom-scroll:hover {
-  scrollbar-color: rgba(249, 115, 22, 0.5) transparent;
+  scrollbar-color: rgba(255,105,0, 0.5) transparent;
 }
 
 .custom-scroll:hover::-webkit-scrollbar-thumb {
-  background: rgba(249, 115, 22, 0.5);
+  background: rgba(255,105,0, 0.5);
 }
 
 .custom-scroll:hover::-webkit-scrollbar-thumb:hover {

@@ -1,10 +1,7 @@
 "use client";
 
 import { FiArrowLeft } from "react-icons/fi";
-// Direct file import (not the folder index): the site index imports Header, which imports orders.
-import BrandLockup from "@/components/site/BrandLockup";
 import { Button, Drawer, SectionLabel } from "@/components/ui";
-import { useSettings } from "@/context/SettingsContext";
 import { useCheckout } from "@/hooks/useCheckout";
 import { useUiStore } from "@/store/uiStore";
 import { CartCountBadge } from "./CartTitle";
@@ -39,7 +36,6 @@ function StepLabel({ step, units, onBack }) {
 export default function OrderDrawer() {
     const open = useUiStore((s) => s.orderListOpen);
     const setOpen = useUiStore((s) => s.setOrderListOpen);
-    const settings = useSettings();
     const close = () => setOpen(false);
 
     const checkout = useCheckout({ active: open, onOrderComplete: close });
@@ -51,15 +47,16 @@ export default function OrderDrawer() {
                 open={open}
                 onClose={close}
                 label="Shopping cart"
-                header={<BrandLockup name={settings.companyName} href={null} />}
+                header={
+                    <div className="mr-3 min-w-0 flex-1">
+                        <StepLabel
+                            step={hasItems ? checkout.currentStep : "items"}
+                            units={hasItems ? checkout.units : 0}
+                            onBack={checkout.setStep}
+                        />
+                    </div>
+                }
             >
-                <div className="shrink-0 px-4 pt-5">
-                    <StepLabel
-                        step={hasItems ? checkout.currentStep : "items"}
-                        units={hasItems ? checkout.units : 0}
-                        onBack={checkout.setStep}
-                    />
-                </div>
                 <CheckoutFlow checkout={checkout} onClose={close} />
             </Drawer>
 

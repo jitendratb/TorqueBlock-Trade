@@ -40,7 +40,7 @@ function ActiveFilters({ filters, count, onRemove, onClear }) {
             <button
                 type="button"
                 onClick={onClear}
-                className="ml-auto text-xs font-bold text-zinc-400 underline-offset-4 transition-colors hover:text-orange-400 hover:underline"
+                className="ml-auto text-xs font-bold text-zinc-400 underline-offset-4 transition-colors hover:text-orange-500 hover:underline"
             >
                 Clear all
             </button>

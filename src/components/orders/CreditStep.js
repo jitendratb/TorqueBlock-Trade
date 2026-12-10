@@ -1,65 +1,18 @@
 "use client";
 
-import Link from "next/link";
 import { FiCreditCard, FiLock } from "react-icons/fi";
-import { Button, Select } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { formatINR } from "@/lib/format";
-import { formatAddress } from "@/lib/formHelpers";
+import DeliveryAddress from "./DeliveryAddress";
 import OrderSummary from "./OrderSummary";
 
-function BranchPicker({ account, branchId, onBranch, lockedBranch }) {
-    const branches = account.branches || [];
-    if (lockedBranch) {
-        return (
-            <p className="text-zinc-400">
-                Billed to your branch: <strong className="text-white">{lockedBranch.branchName} ({lockedBranch.branchCode})</strong>
-            </p>
-        );
-    }
-    if (branches.length < 2) return null;
-    return (
-        <div>
-            <label htmlFor="checkout-branch" className="mb-1 block font-semibold text-zinc-300">
-                Dispatch &amp; bill to branch
-            </label>
-            <Select
-                id="checkout-branch"
-                className="!py-2 !text-xs"
-                value={branchId || ""}
-                onChange={(e) => onBranch(e.target.value)}
-                options={branches.map((b) => ({ value: b.id, label: `${b.branchName} (${b.branchCode})` }))}
-            />
-        </div>
-    );
-}
-
-export function CreditAddress({ billing, ready, onClose }) {
-    return (
-        <p className="break-words leading-relaxed text-zinc-400">
-            {ready ? (
-                <>
-                    Bill &amp; deliver to: <strong className="text-white">{billing.businessName}</strong>, {formatAddress(billing)}{" "}
-                </>
-            ) : (
-                <span className="text-rose-400">Add your business address to place an order. </span>
-            )}
-            <Link href="/account" onClick={onClose} className="font-bold text-orange-400 hover:text-orange-300">
-                {ready ? "Change" : "Add address"}
-            </Link>
-        </p>
-    );
-}
-
 export default function CreditStep({
-    billing,
+    address,
     billingReady,
     totals,
     gstRate,
     creditUsable,
     account,
-    branchId,
-    onBranch,
-    lockedBranch,
     sending,
     onPay,
     onBack,
@@ -70,7 +23,7 @@ export default function CreditStep({
             <div className="custom-scroll min-h-0 flex-1 overflow-y-auto p-4">
                 <div className="space-y-3 rounded-xl border border-orange-500/70 bg-orange-500/10 p-3 text-[11px]">
                     <div className="flex items-center gap-3">
-                        <FiCreditCard aria-hidden="true" className="shrink-0 text-lg text-orange-400" />
+                        <FiCreditCard aria-hidden="true" className="shrink-0 text-lg text-orange-500" />
                         <div className="min-w-0">
                             <h3 className="flex flex-wrap items-center gap-x-2 text-xs font-bold text-white">
                                 Pay on Credit
@@ -82,10 +35,7 @@ export default function CreditStep({
                         </div>
                     </div>
                     {creditUsable ? (
-                        <>
-                            <BranchPicker account={account} branchId={branchId} onBranch={onBranch} lockedBranch={lockedBranch} />
-                            <CreditAddress billing={billing} ready={billingReady} onClose={onClose} />
-                        </>
+                        <DeliveryAddress {...address} />
                     ) : (
                         <p className="text-rose-400">Available credit is less than the order total. Pay online or settle pending invoices.</p>
                     )}

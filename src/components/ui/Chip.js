@@ -23,7 +23,7 @@ export default function Chip({ active, removable = false, className, children, .
                 {...props}
             >
                 <span className="max-w-[12rem] truncate">{children}</span>
-                <FiX aria-hidden="true" className="text-sm text-orange-400" />
+                <FiX aria-hidden="true" className="text-sm text-orange-500" />
             </button>
         );
     }

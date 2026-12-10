@@ -58,7 +58,7 @@ function ProductCard({ product, isApproved, tradePrices, titleAs: Title = "h3" }
                     <div className="min-w-0">
                         {product.brand && (
                             <div className="mb-1.5 sm:mb-2">
-                                <span className="inline-block rounded border border-orange-500/50 bg-orange-500/10 px-2 sm:px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-orange-400">
+                                <span className="inline-block rounded border border-orange-500/50 bg-orange-500/10 px-2 sm:px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-orange-500">
                                     {product.brand.name}
                                 </span>
                             </div>
@@ -66,7 +66,7 @@ function ProductCard({ product, isApproved, tradePrices, titleAs: Title = "h3" }
 
                         <Title className="text-sm sm:text-base lg:text-lg xl:text-xl font-black leading-tight tracking-tight text-white mb-1 sm:mb-1.5 break-words">
                             {href ? (
-                                <Link href={href} className="transition-colors hover:text-orange-400 group-hover/card:text-orange-400">
+                                <Link href={href} className="transition-colors hover:text-orange-500 group-hover/card:text-orange-500">
                                     {product.name}
                                 </Link>
                             ) : (
@@ -74,7 +74,7 @@ function ProductCard({ product, isApproved, tradePrices, titleAs: Title = "h3" }
                             )}
                         </Title>
 
-                        <div className="mb-2 sm:mb-3 flex items-center gap-1.5 text-[11px] sm:text-xs font-black uppercase tracking-wider text-orange-400">
+                        <div className="mb-2 sm:mb-3 flex items-center gap-1.5 text-[11px] sm:text-xs font-black uppercase tracking-wider text-orange-500">
                             <BsLightningChargeFill className="text-xs sm:text-sm shrink-0 text-orange-500" />
                             <span>{product.category?.name || "SUPER SPORT"}</span>
                         </div>

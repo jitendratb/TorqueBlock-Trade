@@ -112,7 +112,7 @@ export default function Header({ searchIndex = [], brands = [] }) {
                                     size="md"
                                     uppercase={false}
                                     onClick={() => openLogin()}
-                                    icon={<FiUser className="text-base text-orange-400" />}
+                                    icon={<FiUser className="text-base text-orange-500" />}
                                     className={HEADER_ACTION}
                                 >
                                     Login
@@ -187,7 +187,7 @@ export default function Header({ searchIndex = [], brands = [] }) {
                                         className={clsx(
                                             "flex h-[4.5rem] flex-col justify-between rounded-xl border p-3 text-left transition-colors",
                                             active
-                                                ? "border-orange-500/50 bg-orange-500/15 text-[#FF5B26]"
+                                                ? "border-orange-500/50 bg-orange-500/15 text-orange-500"
                                                 : "border-white/10 bg-white/[0.04] text-zinc-200 hover:border-white/20 hover:bg-white/[0.08]"
                                         )}
                                     >
@@ -246,7 +246,7 @@ export default function Header({ searchIndex = [], brands = [] }) {
                         </Button>
                     ) : (
                         <div className="grid grid-cols-2 gap-2.5">
-                            <Button variant="subtle" size="lg" uppercase={false} full icon={<FiUser className="text-orange-400" />} onClick={() => openLogin()}>
+                            <Button variant="subtle" size="lg" uppercase={false} full icon={<FiUser className="text-orange-500" />} onClick={() => openLogin()}>
                                 Login
                             </Button>
                             <Button href="/register" variant="primary" size="lg" uppercase={false} full icon={<FiBriefcase />} onClick={closeMenu}>

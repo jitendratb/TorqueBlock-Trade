@@ -68,8 +68,8 @@ export default function SizeDetailModal({ product, size, images = [], descriptio
             <div className="space-y-4 p-4 pt-5 sm:p-5 sm:pt-6">
                 <div className="flex items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-2 text-[10px] sm:text-xs font-black uppercase tracking-[0.2em]">
-                        <HiSparkles className="shrink-0 text-orange-400 drop-shadow-[0_0_8px_rgba(249,115,22,0.8)]" />
-                        <span className="truncate text-orange-400">{product.brand?.name}</span>
+                        <HiSparkles className="shrink-0 text-orange-500 drop-shadow-[0_0_8px_rgba(255,105,0,0.8)]" />
+                        <span className="truncate text-orange-500">{product.brand?.name}</span>
                         <span aria-hidden="true" className="h-3 w-px shrink-0 bg-white/25" />
                         <span className="truncate text-zinc-300">{product.category?.name || "Tyre"}</span>
                     </div>
@@ -96,7 +96,7 @@ export default function SizeDetailModal({ product, size, images = [], descriptio
                 {href && (
                     <Link
                         href={href}
-                        className="flex items-center justify-center gap-1.5 border-t border-white/[0.06] pt-3.5 text-xs font-bold text-orange-400 transition-colors hover:text-orange-300"
+                        className="flex items-center justify-center gap-1.5 border-t border-white/[0.06] pt-3.5 text-xs font-bold text-orange-500 transition-colors"
                     >
                         Open size page <FiArrowRight />
                     </Link>

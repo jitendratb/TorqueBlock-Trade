@@ -16,7 +16,7 @@ function PriceNote({ icon, children }) {
 export default function PriceRange({ range, isApproved, onLogin }) {
     return (
         <div className="group relative overflow-hidden rounded-2xl border border-orange-500/30 bg-gradient-to-br from-white/[0.08] via-white/[0.03] to-orange-500/[0.05] p-3.5 shadow-[0_8px_32px_rgba(0,0,0,0.25)] backdrop-blur-xl transition-all duration-500 hover:border-orange-500/50 sm:p-4">
-            <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-orange-400/15 blur-3xl transition-colors duration-700 group-hover:bg-orange-400/25" />
+            <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-orange-500/15 blur-3xl transition-colors duration-700 group-hover:bg-orange-500/25" />
             <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 -left-10 h-36 w-36 rounded-full bg-amber-400/10 blur-2xl" />
             <div className="relative">
                 <p className="mb-1 text-[10px] font-black uppercase tracking-[0.25em] text-orange-500 drop-shadow-sm">Price Range</p>

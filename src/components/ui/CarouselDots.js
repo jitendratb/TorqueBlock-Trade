@@ -11,7 +11,7 @@ const SIZES = {
     lg: {
         bar: "border border-white/10 bg-black/50 px-2 backdrop-blur-md",
         button: "flex h-6 items-center px-[3px]",
-        active: "w-5 bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.6)]",
+        active: "w-5 bg-orange-500 shadow-[0_0_8px_rgba(255,105,0,0.6)]",
         idle: "w-1.5 bg-white/40 group-hover/dot:bg-white/70",
     },
 };

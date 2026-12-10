@@ -10,11 +10,11 @@ export default function NotFound() {
             />
 
             <Card className="relative mx-auto max-w-md w-full p-8 sm:p-10 text-center shadow-2xl backdrop-blur-sm">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-orange-500/20 bg-orange-500/10 text-3xl text-orange-400">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-orange-500/20 bg-orange-500/10 text-3xl text-orange-500">
                     <FiAlertCircle />
                 </div>
 
-                <p className="mt-6 text-xs font-black uppercase tracking-[0.25em] text-orange-400">
+                <p className="mt-6 text-xs font-black uppercase tracking-[0.25em] text-orange-500">
                     Error 404
                 </p>
                 <h1 className="mt-2 text-2xl sm:text-3xl font-black tracking-tight text-white uppercase">

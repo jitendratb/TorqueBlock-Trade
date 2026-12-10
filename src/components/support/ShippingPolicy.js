@@ -59,7 +59,7 @@ export default function ShippingPolicyContent() {
             </PolicySection>
             <PolicySection title="6. Live Order Tracking">
                 <p>
-                    As soon as the courier picks up your tyres, we generate your tracking number (LR / AWB number) and upload it to your trade portal account under <span className="text-orange-400 font-bold">My Orders</span>.
+                    As soon as the courier picks up your tyres, we generate your tracking number (LR / AWB number) and upload it to your trade portal account under <span className="text-orange-500 font-bold">My Orders</span>.
                 </p>
                 <p className="text-zinc-400">
                     We also send tracking updates directly to your registered WhatsApp number and email so you always know when your tyres will arrive.

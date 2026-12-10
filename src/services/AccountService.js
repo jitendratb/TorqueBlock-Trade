@@ -21,13 +21,6 @@ class AccountService {
 
     static getBusinessAccount = () => api.get("/trade/credit/account");
 
-    // Owner only. The owner's login mobile cannot be changed here.
-    static updateBusinessAccount = (values) =>
-        api.put("/trade/credit/account", {
-            ...trimValues(values, ["businessName", "businessType", "ownerName", "contactNumber", "gstin"]),
-            billingAddress: toAddressBody(values),
-        });
-
     static getSalesmen = async () => (await api.get("/trade/credit/salesmen")).data || [];
     static addSalesman = (payload) => api.post("/trade/credit/salesmen", payload);
     static updateSalesman = (id, payload) => api.put(`/trade/credit/salesmen/${id}`, payload);
@@ -40,4 +33,4 @@ class AccountService {
 
 export default AccountService;
 
-export const { registerBusinessAccount, verifyRegistrationOtp, updateBusinessAccount, addSalesman, updateSalesman, removeSalesman, addBranch, updateBranch, removeBranch, } = AccountService;
+export const { registerBusinessAccount, verifyRegistrationOtp, addSalesman, updateSalesman, removeSalesman, addBranch, updateBranch, removeBranch, } = AccountService;

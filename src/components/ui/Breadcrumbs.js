@@ -9,14 +9,14 @@ export default function Breadcrumbs({
 }) {
     const linkStyles = {
         portal: "text-sky-400 hover:text-sky-300 transition-colors",
-        subtle: "text-zinc-300 hover:text-orange-400 transition-colors font-medium",
-        centered: "text-zinc-500 hover:text-orange-400 transition-colors",
+        subtle: "text-zinc-300 hover:text-orange-500 transition-colors font-medium",
+        centered: "text-zinc-500 hover:text-orange-500 transition-colors",
     };
 
     const currentStyles = {
         portal: "text-white font-bold",
         subtle: "text-white font-bold truncate",
-        centered: "text-orange-400",
+        centered: "text-orange-500",
     };
 
     return (

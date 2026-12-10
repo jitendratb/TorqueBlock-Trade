@@ -40,7 +40,7 @@ const TRADE_DESK = {
     phoneDisplay: "+91 6366 625 625",
     email: "ops@torqueblock.com",
 };
-const LINK = "text-orange-400 hover:underline";
+const LINK = "text-orange-500 hover:underline";
 
 export function PolicyContact({ whatsappNote, children }) {
     return (

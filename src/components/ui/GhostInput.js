@@ -36,7 +36,7 @@ const GhostInput = forwardRef(function GhostInput({ value, completion, onAccept,
                         tabIndex={-1}
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={onAccept}
-                        className="pointer-events-auto ml-2 flex shrink-0 flex-col items-center rounded-md border border-white/25 px-1.5 py-0.5 text-[8px] font-bold leading-none tracking-wider text-zinc-300 transition-colors hover:border-orange-500 hover:text-orange-400"
+                        className="pointer-events-auto ml-2 flex shrink-0 flex-col items-center rounded-md border border-white/25 px-1.5 py-0.5 text-[8px] font-bold leading-none tracking-wider text-zinc-300 transition-colors hover:border-orange-500 hover:text-orange-500"
                     >
                         TAB
                         <FiArrowRight className="mt-0.5 text-xs" />

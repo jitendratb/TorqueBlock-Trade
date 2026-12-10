@@ -41,7 +41,7 @@ export function HubList({ hubs = [] }) {
                             <span className="mb-1 block text-xs font-black uppercase tracking-wider text-orange-500">{hub.name}</span>
                             <span className="block max-w-sm text-[13px] leading-5">{hub.address}</span>
                             {hub.mapUrl && (
-                                <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-orange-400 transition-colors group-hover:text-orange-300">
+                                <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-orange-500 transition-colors">
                                     View on Map <FaChevronRight className="text-[8px]" />
                                 </span>
                             )}
@@ -76,7 +76,7 @@ export function SocialLinks({ socials = [], companyName }) {
     );
 }
 
-const LINK_ROW = "group flex w-full items-center gap-2.5 py-0.5 text-left text-[15px] text-zinc-400 transition-colors hover:text-orange-400 cursor-pointer";
+const LINK_ROW = "group flex w-full items-center gap-2.5 py-0.5 text-left text-[15px] text-zinc-400 transition-colors hover:text-orange-500 cursor-pointer";
 
 // Links are { label, href } or, for actions like opening the login modal, { label, onClick }.
 export function LinkColumn({ icon: Icon, title, links = [], cta, className }) {
@@ -90,7 +90,7 @@ export function LinkColumn({ icon: Icon, title, links = [], cta, className }) {
                 {links.map((link) => {
                     const content = (
                         <>
-                            <FaChevronRight className="shrink-0 text-[10px] text-zinc-600 transition group-hover:translate-x-0.5 group-hover:text-orange-400" />
+                            <FaChevronRight className="shrink-0 text-[10px] text-zinc-600 transition group-hover:translate-x-0.5 group-hover:text-orange-500" />
                             <span>{link.label}</span>
                         </>
                     );
@@ -106,7 +106,7 @@ export function LinkColumn({ icon: Icon, title, links = [], cta, className }) {
                 })}
             </ul>
             {cta && (
-                <Link href={cta.href} className="group mt-4 inline-flex items-center gap-2 text-base font-bold text-orange-500 transition-colors hover:text-orange-400">
+                <Link href={cta.href} className="group mt-4 inline-flex items-center gap-2 text-base font-bold text-orange-500 transition-colors">
                     {cta.label}
                     <FaArrowRight className="text-sm transition-transform group-hover:translate-x-0.5" />
                 </Link>

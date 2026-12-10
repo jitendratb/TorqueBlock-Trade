@@ -44,7 +44,7 @@ const toSuggestions = (res) => {
 function SuggestionGroup({ Icon, title, children }) {
     return (
         <div className="mb-2 last:mb-0">
-            <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-orange-400 flex items-center gap-1.5">
+            <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-orange-500 flex items-center gap-1.5">
                 <Icon className="text-sm" />
                 <span>{title}</span>
             </div>
@@ -59,7 +59,7 @@ function HighlightedSize({ size, query }) {
     if (!numbers.length) return size;
     const pattern = new RegExp(`(${numbers.map((n) => n.replace(".", "\\.")).join("|")})`, "g");
     return size.split(pattern).map((part, i) =>
-        numbers.includes(part) ? <span key={i} className="text-orange-400">{part}</span> : part
+        numbers.includes(part) ? <span key={i} className="text-orange-500">{part}</span> : part
     );
 }
 
@@ -128,7 +128,7 @@ function SizeResults({ chips, items, total, query, onChip, onPick, onViewAll }) 
             <button
                 type="button"
                 onClick={onViewAll}
-                className="mt-1 flex w-full items-center justify-center gap-1.5 rounded-xl border-t border-white/10 px-3 pt-2.5 pb-1 text-xs font-bold text-orange-400 transition-colors hover:text-orange-300"
+                className="mt-1 flex w-full items-center justify-center gap-1.5 rounded-xl border-t border-white/10 px-3 pt-2.5 pb-1 text-xs font-bold text-orange-500 transition-colors"
             >
                 View all {total} results for &ldquo;{query}&rdquo;
                 <FiArrowRight aria-hidden="true" />
@@ -518,7 +518,7 @@ export default function CatalogSearchBox({
                                             {item.text}
                                         </span>
                                         {item.path && resolvedPaths.has(item.path) ? (
-                                            <span className="shrink-0 text-[11px] font-bold text-orange-400/90">
+                                            <span className="shrink-0 text-[11px] font-bold text-orange-500/90">
                                                 View tyre
                                             </span>
                                         ) : type === "size" && item.count > 0 ? (

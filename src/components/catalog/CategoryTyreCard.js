@@ -56,7 +56,7 @@ function CategoryTyreCard({ product, isApproved, tradePrices, className }) {
             onClick={openCard}
             onAuxClick={openCard}
             className={clsx(
-                "group/card relative mt-1 flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.06] backdrop-blur-md transition-all duration-500 hover:-translate-y-1 hover:border-orange-500/35 hover:bg-white/[0.1] hover:shadow-[0_0_30px_rgba(249,115,22,0.15)]",
+                "group/card relative mt-1 flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.06] backdrop-blur-md transition-all duration-500 hover:-translate-y-1 hover:border-orange-500/35 hover:bg-white/[0.1] hover:shadow-[0_0_30px_rgba(255,105,0,0.15)]",
                 href && "cursor-pointer",
                 className
             )}
@@ -96,15 +96,15 @@ function CategoryTyreCard({ product, isApproved, tradePrices, className }) {
                             <span className="truncate">{product.category?.name || "Performance Tyre"}</span>
                         </span>
                         {product.brand?.name && (
-                            <span className="shrink-0 rounded-lg border border-orange-500/70 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-orange-400">
+                            <span className="shrink-0 rounded-lg border border-orange-500/70 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-orange-500">
                                 {product.brand.name}
                             </span>
                         )}
                     </div>
 
-                    <h3 className="line-clamp-1 text-lg md:text-xl font-black leading-tight tracking-tight text-white transition-colors duration-300 group-hover/card:text-orange-400">
+                    <h3 className="line-clamp-1 text-lg md:text-xl font-black leading-tight tracking-tight text-white transition-colors duration-300 group-hover/card:text-orange-500">
                         {href ? (
-                            <Link href={href} className="hover:text-orange-400">
+                            <Link href={href} className="hover:text-orange-500">
                                 {product.name}
                             </Link>
                         ) : (
@@ -139,7 +139,7 @@ function CategoryTyreCard({ product, isApproved, tradePrices, className }) {
                                     e.stopPropagation();
                                     openLogin();
                                 }}
-                                className="inline-flex items-center gap-1.5 py-1 text-xs font-bold text-orange-400 transition-colors hover:text-orange-300"
+                                className="inline-flex items-center gap-1.5 py-1 text-xs font-bold text-orange-500 transition-colors"
                             >
                                 <FiLock className="shrink-0 text-xs" />
                                 <span>Login for price</span>

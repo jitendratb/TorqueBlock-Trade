@@ -22,10 +22,14 @@ export const profileToBilling = (profile, account) => {
     };
 };
 
-export const accountToForm = (account) => ({
-    ...pick(account, ["businessName", "businessType", "contactNumber", "gstin"]),
-    ownerName: account?.primaryOwner?.name || "",
-    ...pick(account?.billingAddress, ADDRESS_KEYS),
+// A branch as a billing / delivery address: branch contact and address, head office details as fallback.
+export const branchToBilling = (branch, account, profile) => ({
+    businessName: account?.businessName || profile?.address?.businessName || "",
+    contactName: branch?.contactPerson || profile?.name || "",
+    phone: digitsOnly(branch?.phone || profile?.phone).slice(-10),
+    email: branch?.email || profile?.email || "",
+    gstin: branch?.gstin || account?.gstin || profile?.gstin || "",
+    ...pick(branch?.address, ADDRESS_KEYS),
 });
 
 export const formatAddress = (address) => address?.addressLine1 ? [address.addressLine1, address.addressLine2, `${address.city}, ${address.state} - ${address.pincode}`]

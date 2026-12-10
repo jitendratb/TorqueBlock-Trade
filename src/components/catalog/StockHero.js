@@ -25,7 +25,7 @@ export default function StockHero({ heroImages = [], companyName = "Torque Block
             {/* Top: copy (left) + proof card (right, desktop) */}
             <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 sm:px-6 xl:grid-cols-[1fr_auto] lg:px-8">
                 <div className="flex flex-col justify-center space-y-3 sm:space-y-4 lg:space-y-5 short:space-y-2">
-                    <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.06em] text-orange-500 min-[400px]:text-xs sm:gap-2.5 sm:text-sm sm:tracking-[0.1em] [text-shadow:0_0_10px_rgba(249,115,22,0.9)]">
+                    <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.06em] text-orange-500 min-[400px]:text-xs sm:gap-2.5 sm:text-sm sm:tracking-[0.1em] [text-shadow:0_0_10px_rgba(255,105,0,0.9)]">
                         <BsShop aria-hidden="true" className="shrink-0 text-lg sm:text-xl" />
                         For Dealers, Workshops &amp; Service Centres
                     </p>

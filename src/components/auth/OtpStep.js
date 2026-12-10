@@ -57,7 +57,7 @@ export default function OtpStep({
 
                 <div className="flex min-h-5 items-center justify-center text-[11px] font-medium text-zinc-200">
                     {cooldown > 0 ? (
-                        <p>Resend code in <span className="font-bold text-orange-400">{cooldown}s</span></p>
+                        <p>Resend code in <span className="font-bold text-orange-500">{cooldown}s</span></p>
                     ) : (
                         <Button variant="link" size="xs" uppercase disabled={loading} onClick={onResend}>
                             Resend Code

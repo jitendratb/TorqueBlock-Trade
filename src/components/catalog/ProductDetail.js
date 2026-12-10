@@ -175,7 +175,7 @@ export default function ProductDetail({ product, size = null }) {
 
                                     <span
                                         aria-hidden="true"
-                                        className="pointer-events-none absolute right-2.5 bottom-2.5 flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full border border-white/10 bg-white/20 text-white/80 backdrop-blur-xl transition-colors group-hover:border-orange-500/40 group-hover:text-orange-400"
+                                        className="pointer-events-none absolute right-2.5 bottom-2.5 flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full border border-white/10 bg-white/20 text-white/80 backdrop-blur-xl transition-colors group-hover:border-orange-500/40 group-hover:text-orange-500"
                                     >
                                         <FiMaximize2 className="text-xs sm:text-sm" />
                                     </span>
@@ -198,7 +198,7 @@ export default function ProductDetail({ product, size = null }) {
                                                 onClick={() => setActiveIdx(idx)}
                                                 aria-label={`View photo ${idx + 1}`}
                                                 className={`relative cursor-pointer h-12 w-12 sm:h-14 sm:w-14 lg:h-[54px] lg:w-[54px] shrink-0 overflow-hidden rounded-xl border transition-all duration-300 bg-transparent ${idx === safeActiveIdx
-                                                    ? "border-orange-500 shadow-[0_0_12px_rgba(249,115,22,0.35)] opacity-100"
+                                                    ? "border-orange-500 shadow-[0_0_12px_rgba(255,105,0,0.35)] opacity-100"
                                                     : "border-transparent opacity-60 hover:opacity-100 hover:border-white/20"
                                                     }`}
                                             >
@@ -220,8 +220,8 @@ export default function ProductDetail({ product, size = null }) {
                             <div className="flex items-center justify-between gap-3 pt-0.5">
                                 <div className="flex min-w-0 items-center gap-2">
                                     <span className="flex shrink-0 items-center gap-1.5">
-                                        <HiSparkles className="text-orange-400 drop-shadow-[0_0_8px_rgba(249,115,22,0.8)] text-xs shrink-0" />
-                                        <span className="text-[10px] lg:text-xs font-black uppercase tracking-[0.25em] text-orange-400">{product.brand?.name}</span>
+                                        <HiSparkles className="text-orange-500 drop-shadow-[0_0_8px_rgba(255,105,0,0.8)] text-xs shrink-0" />
+                                        <span className="text-[10px] lg:text-xs font-black uppercase tracking-[0.25em] text-orange-500">{product.brand?.name}</span>
                                     </span>
                                     <span className="h-3 w-px shrink-0 bg-white/25" aria-hidden="true" />
                                     <span className="truncate text-[10px] lg:text-xs font-bold uppercase tracking-[0.2em] text-zinc-300">{product.category?.name || "SUPER SPORT"}</span>
@@ -251,8 +251,8 @@ export default function ProductDetail({ product, size = null }) {
                                             key={idx}
                                             className="shrink-0 flex items-center gap-1.5 rounded-full border border-orange-500/20 bg-white/[0.04] backdrop-blur-sm px-2.5 sm:px-3 py-1 shadow-sm"
                                         >
-                                            <HiSparkles className="text-orange-400 text-xs shrink-0" />
-                                            <span className="text-[10px] sm:text-[11px] font-semibold text-orange-300 whitespace-nowrap">
+                                            <HiSparkles className="text-orange-500 text-xs shrink-0" />
+                                            <span className="text-[10px] sm:text-[11px] font-semibold text-orange-500 whitespace-nowrap">
                                                 {pill}
                                             </span>
                                         </div>
@@ -352,7 +352,7 @@ export default function ProductDetail({ product, size = null }) {
                             icon={<FiSliders aria-hidden="true" className="shrink-0 text-sm text-orange-500" />}
                             className="relative items-center pb-2"
                             action={
-                                <span className="whitespace-nowrap rounded-lg border border-orange-500/40 bg-orange-500/10 px-2 py-1 text-[11px] font-black text-orange-400 sm:px-2.5 sm:text-xs">
+                                <span className="whitespace-nowrap rounded-lg border border-orange-500/40 bg-orange-500/10 px-2 py-1 text-[11px] font-black text-orange-500 sm:px-2.5 sm:text-xs">
                                     {size.size}
                                 </span>
                             }
@@ -370,7 +370,7 @@ export default function ProductDetail({ product, size = null }) {
                         action={
                             size &&
                             product.sizes?.length > 1 && (
-                                <Link href={modelHref} className="whitespace-nowrap text-xs font-bold text-orange-400 transition-colors hover:text-orange-300">
+                                <Link href={modelHref} className="whitespace-nowrap text-xs font-bold text-orange-500 transition-colors">
                                     View all {product.sizes.length} sizes →
                                 </Link>
                             )

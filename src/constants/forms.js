@@ -31,16 +31,6 @@ export const REGISTRATION_FIELDS = [
     GSTIN,
 ];
 
-// The owner's edit form for the business account.
-export const ACCOUNT_FIELDS = [
-    { ...BUSINESS_NAME, maxLength: 150 },
-    { name: "businessType", label: "Business type", placeholder: "Select business type", options: BUSINESS_TYPES, required: true },
-    { name: "ownerName", label: "Account owner", placeholder: "Enter Owner's Full Name", maxLength: 100, required: true },
-    { name: "contactNumber", label: "Contact number", placeholder: "10-digit mobile number", type: "tel", inputMode: "numeric", maxLength: 10, digits: true },
-    GSTIN,
-    ...ADDRESS_FIELDS,
-];
-
 export const BILLING_FIELDS = [
     { ...BUSINESS_NAME, label: "Trade / Business name" },
     CONTACT_NAME,

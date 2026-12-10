@@ -2,10 +2,10 @@
 
 import { BsLightningChargeFill } from "react-icons/bs";
 import { FaArrowRightLong } from "react-icons/fa6";
-import { FiCreditCard, FiLock } from "react-icons/fi";
+import { FiCreditCard } from "react-icons/fi";
 import { Button } from "@/components/ui";
 import CartLineItem from "./CartLineItem";
-import { CreditAddress } from "./CreditStep";
+import DeliveryAddress from "./DeliveryAddress";
 import OrderSummary from "./OrderSummary";
 
 function CheckoutButton({ sending, onClick }) {
@@ -35,7 +35,7 @@ function PayButtons({ creditUsable, sending, onPayOnline, onCredit }) {
                     size="lg"
                     uppercase={false}
                     full
-                    icon={<FiCreditCard className="text-orange-400" />}
+                    icon={<FiCreditCard className="text-orange-500" />}
                     disabled={!creditUsable || sending}
                     onClick={onCredit}
                     className="!px-2 max-[359px]:!text-xs"
@@ -68,8 +68,7 @@ export default function ItemsStep({
     totals,
     gstRate,
     isApproved,
-    billing,
-    billingReady,
+    address,
     onRemove,
     onQuantity,
     showCredit,
@@ -90,18 +89,13 @@ export default function ItemsStep({
             <footer className="shrink-0 space-y-3 border-t border-white/[0.06] p-4">
                 {isApproved ? (
                     <>
-                        <div className="text-[11px]">
-                            <CreditAddress billing={billing} ready={billingReady} onClose={onClose} />
-                        </div>
+                        <DeliveryAddress {...address} />
                         <OrderSummary totals={totals} gstRate={gstRate} />
                         {showCredit ? (
                             <PayButtons creditUsable={creditUsable} sending={sending} onPayOnline={onPayOnline} onCredit={onCredit} />
                         ) : (
                             <CheckoutButton sending={sending} onClick={onPayOnline} />
                         )}
-                        <p className="flex items-center justify-center gap-1 text-[11px] text-emerald-400">
-                            <FiLock aria-hidden="true" /> Secure checkout with Razorpay
-                        </p>
                     </>
                 ) : (
                     <>

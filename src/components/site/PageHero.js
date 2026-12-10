@@ -8,7 +8,7 @@ export default function PageHero({ eyebrow, title, accent, description, children
                 {eyebrow && (
                     <div className="flex items-center gap-2">
                         <BsSpeedometer2 aria-hidden="true" className="text-orange-500 text-sm sm:text-base shrink-0" />
-                        <span className="text-orange-500 text-[10px] sm:text-xs font-bold tracking-[0.2em] uppercase [text-shadow:0_0_10px_rgba(249,115,22,0.9)]">{eyebrow}</span>
+                        <span className="text-orange-500 text-[10px] sm:text-xs font-bold tracking-[0.2em] uppercase [text-shadow:0_0_10px_rgba(255,105,0,0.9)]">{eyebrow}</span>
                     </div>
                 )}
                 <h1 className={`mt-1.5 font-black tracking-tight uppercase leading-tight ${titleClassName}`}>

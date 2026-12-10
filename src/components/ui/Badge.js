@@ -3,7 +3,7 @@ import clsx from "clsx";
 const TONES = {
     green: "bg-green-500/15 text-green-400 border-green-500/25",
     emerald: "bg-[#34D399]/10 text-[#34D399] border-[#34D399]/30",
-    orange: "bg-orange-500/15 text-orange-400 border-orange-500/30",
+    orange: "bg-orange-500/15 text-orange-500 border-orange-500/30",
     amber: "bg-amber-500/10 text-amber-400 border-amber-500/30",
     sky: "bg-sky-500/15 text-sky-400 border-sky-500/25",
     red: "bg-red-500/15 text-red-400 border-red-500/25",

@@ -13,14 +13,14 @@ export default function CheckoutFlow({ checkout, onClose }) {
         gstRate,
         isApproved,
         account,
-        billing,
         billingReady,
+        addressOptions,
+        selectedAddressId,
+        setAddressChoice,
+        canManageBranches,
         currentStep,
         setStep,
         creditUsable,
-        branchId,
-        setBranchChoice,
-        lockedBranch,
         sending,
         setQuantity,
         remove,
@@ -28,6 +28,8 @@ export default function CheckoutFlow({ checkout, onClose }) {
         payOnline,
         payOnCredit,
     } = checkout;
+
+    const address = { options: addressOptions, selectedId: selectedAddressId, onSelect: setAddressChoice, canManageBranches };
 
     if (items.length === 0) {
         return (
@@ -55,8 +57,7 @@ export default function CheckoutFlow({ checkout, onClose }) {
                 totals={totals}
                 gstRate={gstRate}
                 isApproved={isApproved}
-                billing={billing}
-                billingReady={billingReady}
+                address={address}
                 onRemove={remove}
                 onQuantity={setQuantity}
                 showCredit={Boolean(account?.canOrderOnCredit)}
@@ -71,15 +72,12 @@ export default function CheckoutFlow({ checkout, onClose }) {
 
     return (
         <CreditStep
-            billing={billing}
+            address={address}
             billingReady={billingReady}
             totals={totals}
             gstRate={gstRate}
             creditUsable={creditUsable}
             account={account}
-            branchId={branchId}
-            onBranch={setBranchChoice}
-            lockedBranch={lockedBranch}
             sending={sending}
             onPay={payOnCredit}
             onBack={() => setStep("items")}

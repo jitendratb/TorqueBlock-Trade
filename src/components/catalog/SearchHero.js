@@ -27,7 +27,7 @@ export default function SearchHero({ backdrop, searchIndex = [], brands = [] }) 
             </div>
 
             <div className="relative mx-auto w-full max-w-3xl px-4 text-center text-white sm:px-6">
-                <p className="flex items-center justify-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-orange-400 sm:text-xs">
+                <p className="flex items-center justify-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-orange-500 sm:text-xs">
                     <BsSpeedometer2 aria-hidden="true" className="text-sm text-orange-500" />
                     Live Stock Search
                 </p>

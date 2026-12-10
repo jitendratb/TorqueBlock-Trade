@@ -111,7 +111,7 @@ export default function OrderCard({ order, branch }) {
                     </div>
                     {branch && (
                         <p className="mt-1.5 inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-zinc-400">
-                            <FiMapPin aria-hidden="true" className="text-orange-400" />
+                            <FiMapPin aria-hidden="true" className="text-orange-500" />
                             Branch:{" "}
                             <strong className="text-zinc-300">
                                 {branch.branchName} ({branch.branchCode})

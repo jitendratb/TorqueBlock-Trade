@@ -7,7 +7,7 @@ import { CloseButton } from "./Drawer";
 const STYLES = {
     success: { Icon: FiCheckCircle, cls: "border-green-500/40 text-green-400" },
     error: { Icon: FiAlertCircle, cls: "border-red-500/40 text-red-400" },
-    info: { Icon: FiInfo, cls: "border-orange-500/40 text-orange-400" },
+    info: { Icon: FiInfo, cls: "border-orange-500/40 text-orange-500" },
 };
 
 export default function Toast() {

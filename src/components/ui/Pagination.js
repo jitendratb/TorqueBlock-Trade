@@ -88,7 +88,7 @@ export default function Pagination({
 
                 <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-zinc-300">
                     <span>Page</span>
-                    <span className="font-black text-orange-400">{page}</span>
+                    <span className="font-black text-orange-500">{page}</span>
                     <span className="text-zinc-500">/</span>
                     <span className="text-zinc-400 font-bold">{totalPages}</span>
                 </div>
@@ -113,7 +113,7 @@ export default function Pagination({
                             aria-current={p === page ? "page" : undefined}
                             className={`min-w-[38px] h-9 rounded-xl px-2.5 text-xs font-black transition-all ${
                                 p === page
-                                    ? "bg-orange-500 text-white shadow-lg shadow-orange-500/30 ring-2 ring-orange-400/50"
+                                    ? "bg-orange-500 text-white shadow-lg shadow-orange-500/30 ring-2 ring-orange-500/50"
                                     : "border border-white/10 bg-white/5 text-zinc-300 hover:border-orange-500/30 hover:bg-white/10 hover:text-white"
                             }`}
                         >
