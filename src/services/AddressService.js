@@ -2,10 +2,9 @@ import { api } from "@/api";
 import { ADDRESS_KEYS } from "@/constants/forms";
 import { toAddressBody, trimValues } from "@/lib/formHelpers";
 
-// Every field of a trade address as the app uses it (contact details + postal address).
 const CONTACT_KEYS = ["businessName", "contactName", "phone", "email", "gstin"];
 const TRADE_ADDRESS_KEYS = [...CONTACT_KEYS, ...ADDRESS_KEYS];
-// Branch delivery copies use this type so they are never mistaken for the head office address.
+
 const BRANCH_ADDRESS_TYPE = "other";
 
 // Logged-in user's address book: parsing, picking the trade address, saving billing details.
