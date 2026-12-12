@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
-import { FiAlertCircle, FiArrowLeft, FiCheck, FiEdit2, FiMapPin, FiPlus } from "react-icons/fi";
+import { FiAlertCircle, FiArrowLeft, FiCheck, FiChevronUp, FiEdit2, FiMapPin, FiPlus } from "react-icons/fi";
 import { BranchForm, DetailsForm } from "@/components/account";
-import { Button, Modal } from "@/components/ui";
+import { Button, CloseButton } from "@/components/ui";
 import { formatAddress } from "@/lib/formHelpers";
 
 const LINK_BUTTON =
@@ -24,16 +24,16 @@ function CodeTag({ code }) {
 // Head office details are the user's own; branches are managed by the account owner.
 const canEdit = (option, canManageBranches) => !option.branch || canManageBranches;
 
-// One address in the picker: select it (when complete) or edit it in place.
+// One address in the list: select it (when complete) or edit it in place.
 function AddressOption({ option, selected, editable, onSelect, onEdit }) {
     const address = optionAddress(option);
 
     return (
         <li
+            role="presentation"
             className={clsx(
-                "flex items-start gap-2.5 rounded-xl border p-3 transition-colors",
-                selected ? "border-orange-500 bg-orange-500/[0.08]" : "border-white/10 bg-white/[0.03]",
-                option.ready && !selected && "hover:border-orange-500/50"
+                "flex items-start gap-2 px-4 py-3 transition-colors",
+                selected ? "bg-orange-500/[0.08]" : option.ready && "hover:bg-white/[0.04]"
             )}
         >
             <button
@@ -83,101 +83,118 @@ function AddressOption({ option, selected, editable, onSelect, onEdit }) {
 
 const EDIT_TITLES = { head: "Edit head office", branch: "Edit branch", new: "Add a branch" };
 
-// Choose, edit or add an address without leaving checkout.
-function AddressPicker({ open, options, selectedId, onSelect, canManageBranches, onClose }) {
-    const [editing, setEditing] = useState(null); // null | { mode: "head" | "branch" | "new", branch? }
-    const close = () => {
-        setEditing(null);
-        onClose();
-    };
+function AddressSheet({ options, selectedId, onSelect, canManageBranches, onClose }) {
+    const [editing, setEditing] = useState(null);
     const back = () => setEditing(null);
+    const title = editing ? EDIT_TITLES[editing.mode] : "Deliver to";
+
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if (e.key !== "Escape") return;
+            e.stopImmediatePropagation();
+            onClose();
+        };
+        window.addEventListener("keydown", handleKeyDown, true);
+        return () => window.removeEventListener("keydown", handleKeyDown, true);
+    }, [onClose]);
 
     return (
-        <Modal
-            open={open}
-            onClose={close}
-            label={editing ? EDIT_TITLES[editing.mode] : "Choose delivery address"}
-            className="w-full max-w-[460px] rounded-2xl border border-white/10 bg-[#1A1E27]/95 p-4 backdrop-blur-xl sm:p-5"
-        >
-            <div className="flex items-center gap-2 pr-10">
-                {editing && (
-                    <Button variant="secondary" size="sm" iconOnly onClick={back} aria-label="Back to addresses" icon={<FiArrowLeft size={14} />} />
+        <div className="absolute inset-0 z-20 flex flex-col justify-end overflow-hidden">
+            <button
+                type="button"
+                tabIndex={-1}
+                aria-label="Close addresses"
+                onClick={onClose}
+                className="absolute inset-0 cursor-default bg-black/60 transition-opacity duration-300 starting:opacity-0"
+            />
+            <div
+                role="dialog"
+                aria-label={title}
+                className={clsx(
+                    "relative flex max-h-full min-h-[320px] flex-col border-t border-white/15 bg-[#1A1E27] shadow-[0_-16px_40px_rgba(0,0,0,0.5)] transition-[height,translate] duration-300 ease-out starting:translate-y-full motion-reduce:transition-none",
+                    editing ? "h-full" : "h-1/2 rounded-t-2xl"
                 )}
-                <h2 className="text-sm font-black uppercase tracking-[0.14em] text-white">
-                    {editing ? EDIT_TITLES[editing.mode] : "Bill & deliver to"}
-                </h2>
-            </div>
-
-            {editing ? (
-                <div className="mt-4">
-                    {editing.mode === "head" && <DetailsForm onDone={back} />}
-                    {editing.mode === "branch" && <BranchForm branch={editing.branch} onDone={back} />}
-                    {editing.mode === "new" && <BranchForm onDone={back} />}
-                </div>
-            ) : (
-                <>
-                    <p className="mt-1 text-xs text-zinc-400">Choose the head office or a branch for this order.</p>
-                    <ul role="radiogroup" aria-label="Delivery addresses" className="mt-4 space-y-2">
-                        {options.map((option) => (
-                            <AddressOption
-                                key={option.id}
-                                option={option}
-                                selected={option.id === selectedId}
-                                editable={canEdit(option, canManageBranches)}
-                                onSelect={(id) => {
-                                    onSelect(id);
-                                    close();
-                                }}
-                                onEdit={(o) => setEditing(o.branch ? { mode: "branch", branch: o.branch } : { mode: "head" })}
-                            />
-                        ))}
-                    </ul>
-                    {canManageBranches && (
-                        <button
-                            type="button"
-                            onClick={() => setEditing({ mode: "new" })}
-                            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-white/15 py-2.5 text-xs font-bold text-orange-500 transition-colors hover:border-orange-500/50 hover:bg-orange-500/[0.06]"
-                        >
-                            <FiPlus aria-hidden="true" />
-                            Add a branch address
-                        </button>
+            >
+                <header className="flex shrink-0 items-center gap-2.5 border-b border-white/10 px-4 py-3">
+                    {editing && (
+                        <Button variant="secondary" size="sm" iconOnly onClick={back} aria-label="Back to addresses" icon={<FiArrowLeft size={14} />} />
                     )}
-                </>
-            )}
-        </Modal>
+                    <h3 className="min-w-0 flex-1 truncate text-sm font-bold text-white">{title}</h3>
+                    <CloseButton onClick={onClose} ariaLabel="Close addresses" />
+                </header>
+
+                <div key={editing?.mode || "list"} className="custom-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                    {editing ? (
+                        <div className="p-4">
+                            {editing.mode === "head" && <DetailsForm onDone={back} compact />}
+                            {editing.mode === "branch" && <BranchForm branch={editing.branch} onDone={back} compact />}
+                            {editing.mode === "new" && <BranchForm onDone={back} compact />}
+                        </div>
+                    ) : (
+                        <ul role="radiogroup" aria-label="Delivery addresses" className="divide-y divide-white/[0.06]">
+                            {options.map((option) => (
+                                <AddressOption
+                                    key={option.id}
+                                    option={option}
+                                    selected={option.id === selectedId}
+                                    editable={canEdit(option, canManageBranches)}
+                                    onSelect={onSelect}
+                                    onEdit={(o) => setEditing(o.branch ? { mode: "branch", branch: o.branch } : { mode: "head" })}
+                                />
+                            ))}
+                        </ul>
+                    )}
+                </div>
+
+                {!editing && canManageBranches && (
+                    <button
+                        type="button"
+                        onClick={() => setEditing({ mode: "new" })}
+                        className="flex w-full shrink-0 items-center justify-center gap-2 border-t border-white/10 px-4 py-3.5 text-xs font-bold text-orange-500 transition-colors hover:bg-orange-500/[0.06]"
+                    >
+                        <FiPlus aria-hidden="true" />
+                        Add a branch address
+                    </button>
+                )}
+            </div>
+        </div>
     );
 }
 
-// Compact billing / delivery address strip in checkout. "View" opens the picker (choose, edit or add).
+// Billing / delivery address above the order total. "View" raises the address sheet.
 export default function DeliveryAddress({ options = [], selectedId, onSelect, canManageBranches = false, className }) {
-    const [picking, setPicking] = useState(false);
+    const [open, setOpen] = useState(false);
+    const viewButton = useRef(null);
     const selected = options.find((o) => o.id === selectedId) || options[0];
     if (!selected) return null;
 
     const address = optionAddress(selected);
+    const close = () => {
+        setOpen(false);
+        viewButton.current?.focus();
+    };
 
     return (
-        <>
+        <div className={className}>
             <section
                 aria-label="Billing and delivery address"
                 className={clsx(
-                    "flex items-center gap-2.5 rounded-xl border px-3 py-2",
-                    selected.ready ? "border-white/10 bg-white/[0.04]" : "border-rose-500/30 bg-rose-500/[0.06]",
-                    className
+                    "flex items-center gap-2.5 rounded-xl border px-3 py-2.5",
+                    selected.ready ? "border-white/10 bg-white/[0.04]" : "border-rose-500/30 bg-rose-500/[0.06]"
                 )}
             >
                 <span
                     aria-hidden="true"
                     className={clsx(
-                        "grid h-7 w-7 shrink-0 place-items-center rounded-lg text-xs",
+                        "grid h-8 w-8 shrink-0 place-items-center rounded-lg text-sm",
                         selected.ready ? "bg-orange-500/15 text-orange-500" : "bg-rose-500/15 text-rose-500"
                     )}
                 >
                     <FiMapPin />
                 </span>
                 <div className="min-w-0 flex-1 leading-tight">
-                    <p className="flex min-w-0 items-center gap-1.5 text-[11px]">
-                        <span className="shrink-0 text-zinc-500">Deliver to</span>
+                    <p className="flex min-w-0 items-center gap-1.5 text-xs">
+                        <span className="shrink-0 text-zinc-400">Deliver to</span>
                         <span className="truncate font-bold text-white">{selected.label}</span>
                         <CodeTag code={selected.code} />
                     </p>
@@ -185,19 +202,24 @@ export default function DeliveryAddress({ options = [], selectedId, onSelect, ca
                         {selected.ready ? address : "Address incomplete. Tap View to add it."}
                     </p>
                 </div>
-                <button type="button" onClick={() => setPicking(true)} aria-haspopup="dialog" className={LINK_BUTTON}>
+                <button ref={viewButton} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open} className={LINK_BUTTON}>
                     View
+                    <FiChevronUp aria-hidden="true" className="text-xs" />
                 </button>
             </section>
 
-            <AddressPicker
-                open={picking}
-                options={options}
-                selectedId={selected.id}
-                onSelect={onSelect}
-                canManageBranches={canManageBranches}
-                onClose={() => setPicking(false)}
-            />
-        </>
+            {open && (
+                <AddressSheet
+                    options={options}
+                    selectedId={selected.id}
+                    onSelect={(id) => {
+                        onSelect(id);
+                        close();
+                    }}
+                    canManageBranches={canManageBranches}
+                    onClose={close}
+                />
+            )}
+        </div>
     );
 }

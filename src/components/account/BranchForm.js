@@ -52,7 +52,7 @@ const branchCodeError = (code) => {
 };
 
 // Add or edit a branch (used on the Branches tab and in the checkout address picker).
-export default function BranchForm({ branch, onDone }) {
+export default function BranchForm({ branch, onDone, compact = false }) {
     const refresh = useAccountStore((s) => s.refresh);
     const notify = useUiStore((s) => s.notify);
     const isEdit = Boolean(branch);
@@ -107,7 +107,7 @@ export default function BranchForm({ branch, onDone }) {
                     idPrefix={isEdit ? `branch-${branch.branchCode}-` : "branch-"}
                 />
                 <FormError>{error}</FormError>
-                <FormActions onCancel={onDone} busy={busy} submitLabel={isEdit ? "Save Branch" : "Add Branch"} />
+                <FormActions onCancel={onDone} busy={busy} submitLabel={isEdit ? "Save Branch" : "Add Branch"} compact={compact} />
             </form>
         </Card>
     );

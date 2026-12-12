@@ -173,6 +173,7 @@ export function useCheckout({ active = true, onOrderComplete } = {}) {
         totals,
         gstRate,
         isApproved,
+        isLoggedIn: Boolean(token),
         account,
         billing,
         billingReady,

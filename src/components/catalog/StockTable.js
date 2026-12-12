@@ -4,7 +4,7 @@ import StockRow, { STOCK_GRID } from "./StockRow";
 const COLUMNS = ["Tyre Size", "Fitment", "Availability", "Business Price", "Action"];
 
 // Size rows for one tyre model: column header from md up, StockRow per size.
-// onSelectSize (product page) makes each size open the size popup.
+// onSelectSize (product page and product cards) makes each size open the size popup.
 export default function StockTable({ product, sizes = product.sizes, isApproved, tradePrices, onSelectSize, className }) {
     return (
         <div className={className}>

@@ -170,7 +170,7 @@ export default function Header({ searchIndex = [], brands = [] }) {
                 open={menuOpen}
                 onClose={closeMenu}
                 label="Menu"
-                header={<BrandLockup name={settings.companyName} href={null} />}
+                header={<BrandLockup name={settings.companyName} href={null} size="sm" />}
             >
                 <div className="flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-5">
                     <section>

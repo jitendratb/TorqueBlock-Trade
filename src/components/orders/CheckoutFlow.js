@@ -12,6 +12,7 @@ export default function CheckoutFlow({ checkout, onClose }) {
         totals,
         gstRate,
         isApproved,
+        isLoggedIn,
         account,
         billingReady,
         addressOptions,
@@ -57,6 +58,7 @@ export default function CheckoutFlow({ checkout, onClose }) {
                 totals={totals}
                 gstRate={gstRate}
                 isApproved={isApproved}
+                isLoggedIn={isLoggedIn}
                 address={address}
                 onRemove={remove}
                 onQuantity={setQuantity}

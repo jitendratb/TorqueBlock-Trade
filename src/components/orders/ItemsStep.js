@@ -2,7 +2,7 @@
 
 import { BsLightningChargeFill } from "react-icons/bs";
 import { FaArrowRightLong } from "react-icons/fa6";
-import { FiCreditCard } from "react-icons/fi";
+import { FiCreditCard, FiLogIn } from "react-icons/fi";
 import { Button } from "@/components/ui";
 import CartLineItem from "./CartLineItem";
 import DeliveryAddress from "./DeliveryAddress";
@@ -25,6 +25,14 @@ function CheckoutButton({ sending, onClick }) {
         </Button>
     );
 }
+
+// function LoginButton({ onClick }) {
+//     return (
+//         <Button variant="subtle" size="lg" uppercase={false} full icon={<FiLogIn />} onClick={onClick}>
+//             Proceed to Checkout
+//         </Button>
+//     );
+// }
 
 function PayButtons({ creditUsable, sending, onPayOnline, onCredit }) {
     return (
@@ -68,6 +76,7 @@ export default function ItemsStep({
     totals,
     gstRate,
     isApproved,
+    // isLoggedIn,
     address,
     onRemove,
     onQuantity,
@@ -99,8 +108,10 @@ export default function ItemsStep({
                     </>
                 ) : (
                     <>
-                        <p className="text-[11px] text-zinc-400">Trade prices and GST apply once your trade account is verified.</p>
                         <CheckoutButton sending={sending} onClick={onPayOnline} />
+                        
+                        {/* {isLoggedIn ? <CheckoutButton sending={sending} onClick={onPayOnline} /> : <LoginButton onClick={onPayOnline} />} */}
+
                     </>
                 )}
             </footer>

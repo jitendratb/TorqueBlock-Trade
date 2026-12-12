@@ -16,7 +16,7 @@ export const STOCK_GRID =
 
 const MOBILE_BUTTON = "!min-h-11 !rounded-xl !text-sm whitespace-nowrap";
 
-// With onClick (product page) the size opens the size popup, otherwise it links to the size page.
+// With onClick (product page, product cards) the size opens the size popup, otherwise it links to the size page.
 function SizeLabel({ href, onClick, children }) {
     const className = "truncate text-[15px] lg:text-base font-bold leading-none text-white";
     if (onClick) {

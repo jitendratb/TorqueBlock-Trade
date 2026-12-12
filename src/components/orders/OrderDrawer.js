@@ -4,11 +4,11 @@ import { FiArrowLeft } from "react-icons/fi";
 import { Button, Drawer, SectionLabel } from "@/components/ui";
 import { useCheckout } from "@/hooks/useCheckout";
 import { useUiStore } from "@/store/uiStore";
-import { CartCountBadge } from "./CartTitle";
+import CartTitle from "./CartTitle";
 import CheckoutFlow from "./CheckoutFlow";
 import OrderSuccessModal from "./OrderSuccessModal";
 
-// Step title in the side menu's section style.
+// Step title: the cart heading, or the credit step with a back button.
 function StepLabel({ step, units, onBack }) {
     if (step === "credit") {
         return (
@@ -26,9 +26,7 @@ function StepLabel({ step, units, onBack }) {
         );
     }
     return (
-        <SectionLabel className="!mb-0" trailing={<CartCountBadge units={units} className="normal-case tracking-normal" />}>
-            Shopping Cart
-        </SectionLabel>
+        <CartTitle units={units} as="p" className="text-[15px]" />
     );
 }
 

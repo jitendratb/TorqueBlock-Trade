@@ -34,15 +34,14 @@ export default function CreditStep({
                             </p>
                         </div>
                     </div>
-                    {creditUsable ? (
-                        <DeliveryAddress {...address} />
-                    ) : (
+                    {!creditUsable && (
                         <p className="text-rose-400">Available credit is less than the order total. Pay online or settle pending invoices.</p>
                     )}
                 </div>
             </div>
 
             <footer className="shrink-0 space-y-3 border-t border-white/[0.06] p-4">
+                {creditUsable && <DeliveryAddress {...address} />}
                 <OrderSummary totals={totals} gstRate={gstRate} />
                 <Button
                     size="lg"

@@ -18,9 +18,7 @@ export function FooterAccountLinks() {
     const requireLogin = (path) => () => (token ? router.push(path) : openLogin());
 
     const links = [
-        token
-            ? { label: "My Account", onClick: requireLogin("/account") }
-            : { label: "Business Login", onClick: () => openLogin() },
+        token ? { label: "My Account", onClick: requireLogin("/account") } : { label: "Business Login", onClick: () => openLogin() },
         !token && { label: "Register Your Business", href: "/register" },
         { label: "My Orders", onClick: requireLogin("/orders") },
         { label: "Shopping Cart", onClick: () => setOrderListOpen(true) },

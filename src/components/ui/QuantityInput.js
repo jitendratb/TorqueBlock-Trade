@@ -23,6 +23,13 @@ const STYLES = {
         input: "w-6 md:w-8 text-xs font-black",
         iconSize: 10,
     },
+    // Cart line: small stepper.
+    mini: {
+        wrap: "h-6 rounded-md border-orange-500/40 bg-white/[0.05]",
+        btn: "w-5 text-zinc-400 hover:text-orange-500",
+        input: "w-6 text-[11px] font-black",
+        iconSize: 9,
+    },
     compact: {
         wrap: "h-7 rounded-lg border-orange-500/40 bg-white/[0.05] px-0.5 shadow-sm",
         btn: "h-6 w-6 rounded bg-white/5 text-zinc-300 hover:bg-orange-500/20 hover:text-orange-500 active:scale-95",

@@ -16,13 +16,13 @@ export function CartCountBadge({ units = 0, className }) {
     );
 }
 
-// "Shopping Cart" heading + item count for the /cart page.
-export default function CartTitle({ units = 0, as: Tag = "h2", className = "text-xs" }) {
+// "Shopping Cart" heading + item count: the /cart page and the cart drawer.
+export default function CartTitle({ units = 0, as: Tag = "h2", className }) {
     return (
         <div className="flex items-center gap-2">
             <IoCartOutline aria-hidden="true" className="text-2xl text-orange-500" />
-            <Tag className={`font-black uppercase tracking-widest text-white ${className}`}>Shopping Cart</Tag>
-            <CartCountBadge units={units} className="ml-2" />
+            <Tag className={clsx("font-black uppercase tracking-widest text-white", className)}>Shopping Cart</Tag>
+            <CartCountBadge units={units} className="ml-1" />
         </div>
     );
 }

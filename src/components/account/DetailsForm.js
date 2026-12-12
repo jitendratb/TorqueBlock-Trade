@@ -11,7 +11,7 @@ import { useAuthStore } from "@/store/authStore";
 import { useUiStore } from "@/store/uiStore";
 
 // Head office billing & delivery details (Profile tab and the checkout address picker).
-export default function DetailsForm({ onDone }) {
+export default function DetailsForm({ onDone, compact = false }) {
     const profile = useAuthStore((s) => s.profile);
     const saveDetails = useAuthStore((s) => s.saveDetails);
     const account = useAccountStore((s) => s.account);
@@ -37,7 +37,7 @@ export default function DetailsForm({ onDone }) {
             <FormFields fields={DETAILS_FIELDS} values={values} errors={errors} onChange={onChange} idPrefix="profile-" />
             <Notice>This address is used for billing and delivery on all your orders.</Notice>
             <FormError>{error}</FormError>
-            <FormActions onCancel={onDone} busy={busy} submitLabel="Save Details" icon={<FiSave />} />
+            <FormActions onCancel={onDone} busy={busy} submitLabel="Save Details" icon={<FiSave />} compact={compact} />
         </form>
     );
 }
