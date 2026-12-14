@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import clsx from "clsx";
-import { FiActivity, FiCalendar, FiCheckCircle, FiChevronDown, FiCreditCard, FiMapPin, FiTruck, FiXCircle } from "react-icons/fi";
-import { Badge, Button, CustomImage } from "@/components/ui";
-import { formatDate, formatINR } from "@/lib/format";
+import { FiActivity, FiCalendar, FiCheck, FiCheckCircle, FiChevronDown, FiCreditCard, FiExternalLink, FiMapPin, FiTruck, FiXCircle, } from "react-icons/fi";
+import { Badge, CustomImage } from "@/components/ui";
+import { formatDate, formatINR, formatOrderId } from "@/lib/format";
 import { formatAddress } from "@/lib/formHelpers";
 import { extractOrderItemImage } from "@/lib/image";
 import { isCreditPayment, orderItemTotal, orderStatusGroup, orderTotal } from "@/lib/orders";
@@ -15,152 +15,212 @@ const STATUS_BADGE = {
     pending: { tone: "amber", Icon: FiActivity, label: "Pending" },
 };
 
-const DETAIL_HEADING = "text-[10px] font-black uppercase tracking-widest text-zinc-500";
+// Order journey shown as a progress bar. Each backend status maps to how far the order has got.
+const STEPS = ["Placed", "Confirmed", "Shipped", "Delivered"];
+const STEP_OF = {
+    pending: 0,
+    confirmed: 1,
+    processing: 1,
+    rtd: 1,
+    shipped: 2,
+    dispatched: 2,
+    "in transit": 2,
+    out_for_delivery: 2,
+    "out for delivery": 2,
+    partial: 2,
+    delivered: 3,
+};
+
+const PAYMENT_TONE = { paid: "emerald", pending: "amber", partially_paid: "amber", failed: "rose", refunded: "sky", partially_refunded: "sky" };
+
+const LABEL = "text-[10px] font-bold uppercase tracking-wider text-zinc-400";
+const humanize = (value) => String(value || "").replace(/_/g, " ");
+
+function ProgressSteps({ status }) {
+    const current = STEP_OF[status] ?? 0;
+    return (
+        <ol className="grid grid-cols-4 gap-1.5" aria-label="Order progress">
+            {STEPS.map((step, i) => {
+                const done = i <= current;
+                return (
+                    <li key={step} aria-current={i === current ? "step" : undefined}>
+                        <span aria-hidden="true" className={clsx("block h-1 rounded-full", done ? "bg-orange-500" : "bg-white/15")} />
+                        <span className={clsx("mt-1 flex items-center gap-0.5 text-[10px] font-bold", i === current ? "text-orange-500" : done ? "text-zinc-300" : "text-zinc-500")}>
+                            {done && <FiCheck aria-hidden="true" size={10} strokeWidth={3} />}
+                            {step}
+                        </span>
+                    </li>
+                );
+            })}
+        </ol>
+    );
+}
 
 function OrderItemRow({ item }) {
     const productName = item.productName || item.productId?.availableTyres?.productName || item.productId?.hero?.title || "Motorcycle Tyre";
     const sizeLabel = item.size || item.productId?.size || "";
     const brandName = item.productId?.brand?.name || item.brand || "";
+    const quantity = item.quantity || 1;
 
     return (
-        <div className="flex items-center justify-between gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] p-3 backdrop-blur-sm transition-colors hover:bg-white/[0.06] sm:gap-4 sm:rounded-2xl sm:p-4">
-            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
-                <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 p-1 shadow-sm sm:h-14 sm:w-14">
-                    <CustomImage src={extractOrderItemImage(item)} alt={productName} fill sizes="56px" imageClassName="object-contain p-0.5" />
-                </div>
-                <div className="min-w-0 space-y-0.5">
-                    <div className="flex items-center gap-1.5">
-                        {brandName && <span className="text-[10px] font-black uppercase tracking-wider text-orange-500">{brandName}</span>}
-                        <Badge tone="orange" bordered className="px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider">
-                            Tyre
-                        </Badge>
-                    </div>
-                    <p className="truncate text-xs font-bold text-white sm:max-w-md sm:text-sm lg:max-w-xl">{productName}</p>
-                    {sizeLabel && <p className="text-[11px] font-bold uppercase text-zinc-400">Size: {sizeLabel}</p>}
-                    <p className="text-[11px] font-medium text-zinc-400">Qty: {item.quantity || 1}</p>
-                </div>
+        <li className="flex items-center gap-2.5 p-2.5">
+            <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg">
+                <CustomImage src={extractOrderItemImage(item)} alt={productName} fill sizes="44px" imageClassName="object-contain" />
             </div>
-            <p className="shrink-0 text-right font-mono text-sm font-black text-white sm:text-base">{formatINR(orderItemTotal(item))}</p>
+            <div className="min-w-0 flex-1 leading-tight">
+                <p className="truncate text-[13px] font-bold text-white">{productName}</p>
+                <p className="mt-1 truncate text-[11px] text-zinc-400">
+                    {sizeLabel && <span className="font-black text-orange-500">{sizeLabel} · </span>}
+                    {brandName && <span className="font-bold uppercase tracking-wider">{brandName} · </span>}
+                    Qty {quantity}
+                    {item.unitPrice ? ` × ${formatINR(item.unitPrice)}` : ""}
+                </p>
+            </div>
+            <p className="shrink-0 text-[13px] font-black text-white">{formatINR(orderItemTotal(item))}</p>
+        </li>
+    );
+}
+
+function DetailBlock({ Icon, title, children }) {
+    return (
+        <div className="rounded-xl border border-white/10 bg-black/15 p-3">
+            <p className={clsx(LABEL, "mb-1.5 flex items-center gap-1.5")}>
+                <Icon aria-hidden="true" className="text-orange-500" /> {title}
+            </p>
+            <div className="space-y-0.5 text-[11px] text-zinc-300">{children}</div>
         </div>
     );
 }
 
 function OrderDetails({ order }) {
     const trackingNumber = order.delivery?.trackingNumber || order.trackingNumber;
+    const trackingUrl = order.delivery?.trackingUrl || order.trackingUrl;
     const courierName = order.delivery?.courierName || order.courierName;
     const address = order.items?.[0]?.address;
+    const txn = order.transactionId || order.paymentId;
 
     return (
-        <div className="mt-3 grid grid-cols-1 gap-4 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-xs shadow-inner backdrop-blur-md sm:rounded-2xl md:grid-cols-3 md:p-5">
-            <div className="space-y-1">
-                <p className={DETAIL_HEADING}>Delivery Details</p>
-                {trackingNumber && (
-                    <p className="flex items-center gap-1 font-semibold text-zinc-300">
-                        <FiTruck aria-hidden="true" className="text-orange-500" /> Tracking #{trackingNumber}
-                    </p>
+        <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
+            <DetailBlock Icon={FiTruck} title="Delivery">
+                <p className="capitalize">Status: <strong className="text-white">{humanize(order.delivery?.status || order.orderStatus || "pending")}</strong></p>
+                {courierName && <p>Courier: <strong className="text-white">{courierName}</strong></p>}
+                {trackingNumber && <p>Tracking #: <strong className="font-mono text-white">{trackingNumber}</strong></p>}
+                {trackingUrl && (
+                    <a href={trackingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-bold text-orange-500 hover:underline">
+                        Track shipment <FiExternalLink size={11} />
+                    </a>
                 )}
-                {courierName && <p className="font-semibold text-zinc-400">Courier: {courierName}</p>}
-                <p className="font-semibold capitalize text-zinc-300">Status: {order.delivery?.status || order.orderStatus || "Pending"}</p>
-            </div>
+                {!courierName && !trackingNumber && <p className="text-zinc-400">Tracking details appear once the order ships.</p>}
+            </DetailBlock>
 
-            <div className="space-y-1">
-                <p className={DETAIL_HEADING}>Payment</p>
-                <p className="font-semibold capitalize text-zinc-300">Method: {order.paymentMethod || "Bank Transfer"}</p>
-                <p className="font-semibold capitalize text-zinc-300">Payment Status: {order.paymentStatus || "Pending"}</p>
-                {(order.transactionId || order.paymentId) && (
-                    <p className="font-mono text-[10px] text-zinc-400">Txn: {order.transactionId || order.paymentId}</p>
-                )}
-            </div>
+            <DetailBlock Icon={FiCreditCard} title="Payment">
+                <p>Method: <strong className="text-white">{order.paymentMethod || "Bank Transfer"}</strong></p>
+                <p className="capitalize">Status: <strong className="text-white">{humanize(order.paymentStatus || "pending")}</strong></p>
+                {txn && <p className="break-all font-mono text-[11px] text-zinc-400">Txn: {txn}</p>}
+            </DetailBlock>
 
-            <div className="space-y-1">
-                <p className={DETAIL_HEADING}>Delivery Address</p>
+            <DetailBlock Icon={FiMapPin} title="Delivery address">
                 {address && typeof address === "object" ? (
-                    <p className="font-medium text-zinc-300">
-                        {address.fullName && <span className="block font-bold text-white">{address.fullName}</span>}
+                    <p>
+                        {address.fullName && <strong className="block text-white">{address.fullName}</strong>}
                         {formatAddress(address)}
                     </p>
                 ) : (
-                    <p className="text-zinc-400">{address ? "Address recorded on order file" : "Registered Trade Hub Address"}</p>
+                    <p className="text-zinc-400">{address ? "Address recorded on order file" : "Registered business address"}</p>
                 )}
-            </div>
+            </DetailBlock>
         </div>
     );
 }
 
-// One order in the order history: reference, status, items and an expandable details panel.
+// One order in the order history: glass card with the order number, status, progress, items, total and details.
 export default function OrderCard({ order, branch }) {
     const [expanded, setExpanded] = useState(false);
-    const status = STATUS_BADGE[orderStatusGroup(order)];
-    const StatusIcon = status.Icon;
-    const orderRef = order._id ? `#${String(order._id).toUpperCase()}` : `#TB-${String(order.transactionId || "").slice(-8).toUpperCase()}`;
+    const group = orderStatusGroup(order);
+    const status = STATUS_BADGE[group];
+    const rawStatus = String(order.delivery?.status || order.orderStatus || "pending").toLowerCase();
+    const items = order.items || [];
+    const units = items.reduce((sum, item) => sum + (item.quantity || 1), 0);
+    const orderRef = formatOrderId(order._id) || `TB-${String(order.transactionId || "").slice(-6).toUpperCase()}`;
+    const paymentStatus = order.paymentStatus;
+    const detailsId = `order-details-${order._id || orderRef}`;
 
     return (
-        <article className="relative space-y-3.5 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.06] via-white/[0.02] to-transparent p-4 shadow-xl backdrop-blur-xl transition hover:border-white/20 sm:rounded-3xl sm:p-5 md:p-6">
-            <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-orange-500/5 blur-3xl" />
-
-            <header className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Order Reference</p>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs font-black text-white sm:text-sm">
-                        <span>{orderRef}</span>
-                        <span aria-hidden="true" className="font-normal text-zinc-600">|</span>
-                        <span className="flex items-center gap-1.5 font-sans text-xs font-medium text-zinc-400">
-                            <FiCalendar aria-hidden="true" className="shrink-0 text-xs text-orange-500" />
-                            {formatDate(order.createdAt)}
-                        </span>
+        <article className="rounded-2xl border border-white/20 bg-white/10 p-3.5 shadow-[0_8px_30px_rgba(0,0,0,0.25)] backdrop-blur-md transition-colors hover:border-white/30 sm:p-4">
+            {/* Order number, status, date and total */}
+            <header className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        <h3 className="text-sm font-black text-white sm:text-[15px]">Order #{orderRef}</h3>
+                        <Badge tone={status.tone} pill bordered icon={<status.Icon size={10} />} className="px-1.5 py-px text-[9px] uppercase tracking-wider">
+                            {status.label}
+                        </Badge>
                     </div>
-                    {branch && (
-                        <p className="mt-1.5 inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-zinc-400">
-                            <FiMapPin aria-hidden="true" className="text-orange-500" />
-                            Branch:{" "}
-                            <strong className="text-zinc-300">
-                                {branch.branchName} ({branch.branchCode})
-                            </strong>
-                        </p>
-                    )}
+                    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-zinc-400">
+                        <span className="inline-flex items-center gap-1">
+                            <FiCalendar aria-hidden="true" className="text-orange-500" /> {formatDate(order.createdAt)}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>
+                            {units} {units === 1 ? "tyre" : "tyres"}
+                        </span>
+                        {branch && (
+                            <span className="inline-flex items-center gap-1">
+                                <FiMapPin aria-hidden="true" className="text-orange-500" /> {branch.branchName} ({branch.branchCode})
+                            </span>
+                        )}
+                    </p>
                 </div>
 
-                <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end sm:gap-4">
-                    {isCreditPayment(order.paymentMethod) && (
-                        <Badge tone="amber" pill bordered icon={<FiCreditCard size={11} />} className="px-2.5 py-1 text-[10px] uppercase tracking-wider">
-                            Pay on Credit
-                        </Badge>
-                    )}
-                    <Badge
-                        tone={status.tone}
-                        pill
-                        bordered
-                        icon={<StatusIcon className="text-xs" />}
-                        className="px-2.5 py-1 text-[11px] uppercase tracking-wider sm:px-3 sm:text-xs"
-                    >
-                        {status.label}
-                    </Badge>
-                    <div className="pl-1 text-right">
-                        <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Total Paid</p>
-                        <p className="font-mono text-base font-black leading-tight text-amber-400 sm:text-lg">{formatINR(orderTotal(order))}</p>
+                <div className="shrink-0 text-right">
+                    <p className="text-base font-black leading-tight text-white sm:text-lg">{formatINR(orderTotal(order))}</p>
+                    <div className="mt-1 flex flex-wrap justify-end gap-1">
+                        {isCreditPayment(order.paymentMethod) && (
+                            <Badge tone="orange" pill bordered className="px-1.5 py-px text-[9px] font-bold">
+                                Credit
+                            </Badge>
+                        )}
+                        {paymentStatus && (
+                            <Badge tone={PAYMENT_TONE[paymentStatus] || "zinc"} pill bordered className="px-1.5 py-px text-[9px] font-bold capitalize">
+                                {humanize(paymentStatus)}
+                            </Badge>
+                        )}
                     </div>
                 </div>
             </header>
 
-            <div className="space-y-2.5">
-                {order.items?.map((item, idx) => (
-                    <OrderItemRow key={item._id || idx} item={item} />
-                ))}
+            {/* Progress, or the cancelled note */}
+            <div className="mt-3">
+                {group === "cancelled" ? (
+                    <p className="flex items-center gap-1.5 text-[11px] font-bold text-rose-400">
+                        <FiXCircle aria-hidden="true" /> This order was {humanize(rawStatus)}.
+                    </p>
+                ) : (
+                    <ProgressSteps status={rawStatus} />
+                )}
             </div>
 
-            <div className="pt-1">
-                <Button
-                    variant="text"
-                    size="xs"
-                    uppercase
-                    onClick={() => setExpanded((v) => !v)}
-                    aria-expanded={expanded}
-                    rightIcon={<FiChevronDown className={clsx("text-xs transition-transform duration-200", expanded && "rotate-180")} />}
-                >
-                    View details
-                </Button>
-                {expanded && <OrderDetails order={order} />}
-            </div>
+            <ul className="mt-3 divide-y divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-black/15">
+                {items.map((item, idx) => (
+                    <OrderItemRow key={item._id || idx} item={item} />
+                ))}
+            </ul>
+
+            <button
+                type="button"
+                onClick={() => setExpanded((v) => !v)}
+                aria-expanded={expanded}
+                aria-controls={detailsId}
+                className="ml-auto mt-2 flex cursor-pointer items-center gap-1 rounded-md px-1 py-0.5 text-[11px] font-bold text-orange-500 transition-colors hover:text-orange-400"
+            >
+                {expanded ? "Hide details" : "Order details"}
+                <FiChevronDown aria-hidden="true" className={clsx("transition-transform duration-200", expanded && "rotate-180")} />
+            </button>
+            {expanded && (
+                <div id={detailsId} className="mt-2">
+                    <OrderDetails order={order} />
+                </div>
+            )}
         </article>
     );
 }

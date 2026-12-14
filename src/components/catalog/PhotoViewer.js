@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { CarouselArrows, CarouselDots, CloseButton, CustomImage } from "@/components/ui";
+import { useOverlayLock } from "@/hooks/useOverlayLock";
 
 const SWIPE_PX = 50;
 
@@ -15,21 +16,13 @@ export default function PhotoViewer({ images, index, onSelect, onClose, name }) 
         if (next >= 0 && next <= last) onSelect(next);
     };
 
-    const handleKey = useEffectEvent((e) => {
-        if (e.key === "Escape") onClose();
-        if (e.key === "ArrowLeft") goTo(index - 1);
-        if (e.key === "ArrowRight") goTo(index + 1);
+    useOverlayLock(true, {
+        onEscape: onClose,
+        onKeyDown: (e) => {
+            if (e.key === "ArrowLeft") goTo(index - 1);
+            if (e.key === "ArrowRight") goTo(index + 1);
+        },
     });
-
-    useEffect(() => {
-        const onKeyDown = (e) => handleKey(e);
-        document.body.style.overflow = "hidden";
-        window.addEventListener("keydown", onKeyDown);
-        return () => {
-            document.body.style.overflow = "";
-            window.removeEventListener("keydown", onKeyDown);
-        };
-    }, []);
 
     const endDrag = () => {
         if (startX.current === null) return;

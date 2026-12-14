@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
 import clsx from "clsx";
 import { FiX } from "react-icons/fi";
+import { useOverlayLock } from "@/hooks/useOverlayLock";
 import Button from "./Button";
 
 export function CloseButton({ onClick, className, ariaLabel = "Close" }) {
@@ -19,24 +19,21 @@ export function CloseButton({ onClick, className, ariaLabel = "Close" }) {
     );
 }
 
+const TONES = {
+    glass: "border-white/[0.08] bg-zinc-950/10 backdrop-blur-3xl",
+    header: "border-white/30 bg-white/8 backdrop-blur-3xl",
+};
+
 export default function Drawer({
     open,
     onClose,
     label = "Navigation drawer",
     header,
     children,
-    className = "w-full sm:max-w-[360px]"
+    className = "w-full sm:max-w-[360px]",
+    tone = "glass",
 }) {
-    useEffect(() => {
-        if (!open) return;
-        const handleKeyDown = (e) => e.key === "Escape" && onClose?.();
-        document.body.style.overflow = "hidden";
-        window.addEventListener("keydown", handleKeyDown);
-        return () => {
-            document.body.style.overflow = "";
-            window.removeEventListener("keydown", handleKeyDown);
-        };
-    }, [open, onClose]);
+    useOverlayLock(open, { onEscape: onClose });
 
     if (!open) return null;
 
@@ -58,7 +55,8 @@ export default function Drawer({
             {/* Slide-out panel: light frosted glass (same as the website drawers) */}
             <aside
                 className={clsx(
-                    "animate-drawer-in absolute right-0 top-0 flex h-full max-h-dvh w-full max-w-[95vw] flex-col overflow-hidden rounded-l-xl border-l border-white/[0.08] bg-zinc-950/10 text-white backdrop-blur-3xl",
+                    "animate-drawer-in absolute right-0 top-0 flex h-full max-h-dvh w-full max-w-[95vw] flex-col overflow-hidden rounded-l-xl border-l text-white",
+                    TONES[tone] || TONES.glass,
                     className
                 )}
             >

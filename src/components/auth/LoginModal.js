@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Modal } from "@/components/ui";
 import { useUiStore } from "@/store/uiStore";
+import { loginNotice } from "./loginNotice";
 import LoginSuccess from "./LoginSuccess";
 import OtpForm from "./OtpForm";
+import RegisterPrompt from "./RegisterPrompt";
 
 const SUCCESS_MS = 2000;
 
@@ -31,14 +32,9 @@ export default function LoginModal() {
     const handleSuccess = (profile) => {
         if (profile?.isApproved) return setLoggedIn(true);
         close();
-        if (!profile) {
-            return notify("error", "You're logged in, but we couldn't load your trade account. Please refresh in a moment.");
-        }
-        if (profile.address?.id) {
-            return notify("info", "Logged in. Your trade account is awaiting activation by our team.");
-        }
-        notify("info", "Logged in. Complete your business details to start ordering.");
-        router.push("/register");
+        const { tone, message, path } = loginNotice(profile);
+        notify(tone, message);
+        if (path) router.push(path);
     };
 
     return (
@@ -54,12 +50,7 @@ export default function LoginModal() {
             ) : (
                 <>
                     <OtpForm onSuccess={handleSuccess} onRegister={close} />
-                    
-                    <p className="mt-5 border-t border-white/10 pt-4 text-center text-xs text-zinc-200"> New to Trade?{" "}
-                        <Link href="/register" onClick={close} className="font-bold text-amber-400 hover:text-amber-300 transition-colors">
-                            Register here
-                        </Link>
-                    </p>
+                    <RegisterPrompt onClick={close} className="text-zinc-200" />
                 </>
             )}
         </Modal>

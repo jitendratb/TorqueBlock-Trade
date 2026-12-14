@@ -6,7 +6,7 @@ export default function FilterTabs({ tabs = [], activeTab, onChange, right, righ
     return (
         <div
             className={clsx(
-                "relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.06] via-white/[0.02] to-transparent p-2 sm:p-2.5 flex flex-col md:flex-row md:items-center justify-between gap-3 backdrop-blur-xl shadow-lg",
+                "relative overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-2 sm:p-2.5 flex flex-col md:flex-row md:items-center justify-between gap-3 backdrop-blur-md shadow-lg",
                 className
             )}
         >

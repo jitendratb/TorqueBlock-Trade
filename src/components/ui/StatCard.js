@@ -4,25 +4,24 @@ import clsx from "clsx";
 
 const TONES = {
     orange: {
-        active: "bg-gradient-to-br from-orange-500/15 via-white/[0.04] to-transparent border-orange-500/40 shadow-orange-500/10 ring-1 ring-orange-500/30",
+        active: "bg-white/10 bg-gradient-to-br from-orange-500/15 via-white/[0.04] to-transparent border-orange-500/40 shadow-orange-500/10 ring-1 ring-orange-500/30",
         icon: "bg-orange-500/15 border-orange-500/30 text-orange-500",
     },
     sky: {
-        active: "bg-gradient-to-br from-sky-500/15 via-white/[0.04] to-transparent border-sky-500/40 shadow-sky-500/10 ring-1 ring-sky-500/30",
+        active: "bg-white/10 bg-gradient-to-br from-sky-500/15 via-white/[0.04] to-transparent border-sky-500/40 shadow-sky-500/10 ring-1 ring-sky-500/30",
         icon: "bg-sky-500/15 border-sky-500/30 text-sky-400",
     },
     emerald: {
-        active: "bg-gradient-to-br from-emerald-500/15 via-white/[0.04] to-transparent border-emerald-500/40 shadow-emerald-500/10 ring-1 ring-emerald-500/30",
+        active: "bg-white/10 bg-gradient-to-br from-emerald-500/15 via-white/[0.04] to-transparent border-emerald-500/40 shadow-emerald-500/10 ring-1 ring-emerald-500/30",
         icon: "bg-emerald-500/15 border-emerald-500/30 text-emerald-400",
     },
     rose: {
-        active: "bg-gradient-to-br from-rose-500/15 via-white/[0.04] to-transparent border-rose-500/40 shadow-rose-500/10 ring-1 ring-rose-500/30",
+        active: "bg-white/10 bg-gradient-to-br from-rose-500/15 via-white/[0.04] to-transparent border-rose-500/40 shadow-rose-500/10 ring-1 ring-rose-500/30",
         icon: "bg-rose-500/15 border-rose-500/30 text-rose-400",
     },
 };
 
-const INACTIVE_CARD =
-    "bg-gradient-to-b from-white/[0.06] via-white/[0.02] to-transparent border-white/10 hover:border-white/25 hover:bg-white/[0.05]";
+const INACTIVE_CARD = "bg-white/10 border-white/20 hover:border-white/30 hover:bg-white/[0.14]";
 
 export default function StatCard({
     label,
@@ -35,7 +34,7 @@ export default function StatCard({
 }) {
     const palette = TONES[tone] || TONES.orange;
     const classes = clsx(
-        "w-full text-left relative overflow-hidden rounded-2xl border transition-all p-3 sm:p-5 flex items-center justify-between gap-2 select-none backdrop-blur-xl shadow-lg",
+        "w-full text-left relative overflow-hidden rounded-2xl border transition-all p-3 sm:p-5 flex items-center justify-between gap-2 select-none backdrop-blur-md shadow-lg",
         onClick && "cursor-pointer",
         active ? palette.active : INACTIVE_CARD
     );

@@ -12,21 +12,20 @@ export function useCartLine(product, size, tradePrice) {
     const notify = useUiStore((s) => s.notify);
     const setOrderListOpen = useUiStore((s) => s.setOrderListOpen);
 
-    const name = `${product.name} (${size.size})`;
-
     return {
         quantity,
         inCart: quantity > 0,
         unavailable: size.availability === "out_of_stock" || !(tradePrice ?? size.tradePrice),
         max: size.availability === "in_stock" && size.stock ? size.stock : 999,
         addToCart: () => {
-            add(toLine(product, size, 1));
-            notify("success", `Added 1 × ${name} to cart.`);
+            const line = toLine(product, size, 1);
+            add(line);
+            notify("success", "Added to cart", line);
         },
         setQuantity: (q) => setQuantity(size.id, q),
         removeLine: () => {
             remove(size.id);
-            notify("info", `Removed ${name} from cart.`);
+            notify("removed", "Removed from cart", toLine(product, size, 1));
         },
         // Adds one if the size is not in the cart yet, then opens the cart drawer.
         orderNow: () => {

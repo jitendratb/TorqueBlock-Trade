@@ -2,10 +2,9 @@ import Link from "next/link";
 import { FaInstagram, FaFacebookF, FaYoutube, FaLinkedinIn, FaPhoneAlt, FaWhatsapp, FaEnvelope, FaMapMarkerAlt, FaChevronRight, FaArrowRight, FaGlobe } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { whatsappLink } from "@/lib/format";
+import { EXTERNAL_LINK, externalLinkProps } from "@/lib/links";
 
 const SOCIAL_ICONS = { instagram: FaInstagram, facebook: FaFacebookF, youtube: FaYoutube, linkedin: FaLinkedinIn, x: FaXTwitter, twitter: FaXTwitter };
-
-const externalProps = (href = "") => (/^https?:/.test(href) ? { target: "_blank", rel: "noopener noreferrer" } : {});
 
 export function ContactLinks({ contact }) {
     if (!contact) return null;
@@ -19,7 +18,7 @@ export function ContactLinks({ contact }) {
         <ul className="space-y-3.5">
             {items.map(({ href, icon: Icon, label, hover = "hover:text-white" }) => (
                 <li key={href}>
-                    <a href={href} {...externalProps(href)} className={`flex w-fit items-center gap-3 text-zinc-200 transition-colors ${hover}`}>
+                    <a href={href} {...externalLinkProps(href)} className={`flex w-fit items-center gap-3 text-zinc-200 transition-colors ${hover}`}>
                         <Icon className="shrink-0 text-base text-zinc-300" />
                         <span className="text-[15px] break-all">{label}</span>
                     </a>
@@ -35,7 +34,7 @@ export function HubList({ hubs = [] }) {
         <ul className="space-y-5">
             {hubs.map((hub) => (
                 <li key={hub.name}>
-                    <a href={hub.mapUrl} target="_blank" rel="noopener noreferrer" className="group flex items-start gap-3 text-zinc-400 transition-colors hover:text-white">
+                    <a href={hub.mapUrl} {...EXTERNAL_LINK} className="group flex items-start gap-3 text-zinc-400 transition-colors hover:text-white">
                         <FaMapMarkerAlt className="mt-0.5 shrink-0 text-base text-orange-500" />
                         <span className="min-w-0">
                             <span className="mb-1 block text-xs font-black uppercase tracking-wider text-orange-500">{hub.name}</span>
@@ -63,8 +62,7 @@ export function SocialLinks({ socials = [], companyName }) {
                     <a
                         key={href}
                         href={href}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        {...EXTERNAL_LINK}
                         aria-label={`Follow ${companyName || "us"} on ${label}`}
                         className="flex h-11 w-11 items-center justify-center rounded-full border border-zinc-700 text-zinc-300 transition-all duration-300 hover:border-orange-500 hover:bg-orange-500 hover:text-white"
                     >
@@ -99,7 +97,7 @@ export function LinkColumn({ icon: Icon, title, links = [], cta, className }) {
                             {link.onClick ? (
                                 <button type="button" onClick={link.onClick} className={LINK_ROW}>{content}</button>
                             ) : (
-                                <Link href={link.href} {...externalProps(link.href)} className={LINK_ROW}>{content}</Link>
+                                <Link href={link.href} {...externalLinkProps(link.href)} className={LINK_ROW}>{content}</Link>
                             )}
                         </li>
                     );

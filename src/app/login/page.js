@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { OtpForm } from "@/components/auth";
+import { loginNotice, OtpForm, RegisterPrompt } from "@/components/auth";
 import { Badge, Card, Logo } from "@/components/ui";
 import { useAuthStore } from "@/store/authStore";
 import { useUiStore } from "@/store/uiStore";
@@ -21,21 +20,13 @@ export default function LoginPage() {
     }, [token, profile, router]);
 
     const handleSuccess = (userProfile) => {
-        if (!userProfile) {
-            return notify("error", "You're logged in, but we couldn't load your trade account.");
-        }
-        if (userProfile.isApproved) {
+        if (userProfile?.isApproved) {
             notify("success", `Welcome back${userProfile.name ? `, ${userProfile.name}` : ""}.`);
-            router.push("/orders");
-            return;
+            return router.push("/orders");
         }
-        if (userProfile.address?.id) {
-            notify("info", "Logged in. Your trade account is awaiting activation.");
-            router.push("/register");
-            return;
-        }
-        notify("info", "Logged in. Complete your business details to start ordering.");
-        router.push("/register");
+        const { tone, message } = loginNotice(userProfile);
+        notify(tone, message);
+        if (userProfile) router.push("/register");
     };
 
     return (
@@ -59,15 +50,8 @@ export default function LoginPage() {
 
                 <OtpForm onSuccess={handleSuccess} onRegister={() => router.push("/register")} />
 
-                <p className="mt-5 border-t border-white/10 pt-4 text-center text-xs text-zinc-400">
-                    New to Trade?{" "}
-                    <Link
-                        href="/register"
-                        className="font-bold text-[#F59E0B] hover:text-amber-400 transition-colors"
-                    >
-                        Register here
-                    </Link>
-                </p>
+                <RegisterPrompt />
+                
             </Card>
         </main>
     );

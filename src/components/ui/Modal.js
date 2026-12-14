@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
 import clsx from "clsx";
+import { useOverlayLock } from "@/hooks/useOverlayLock";
 import { CloseButton } from "./Drawer";
 
 /**
@@ -18,16 +18,7 @@ export default function Modal({
     className = "max-w-[460px] w-full rounded-2xl sm:rounded-3xl p-4 min-[360px]:p-6 sm:p-7 bg-[#22262E]/95 border border-white/10 backdrop-blur-xl shadow-2xl",
     backdropClassName = "bg-black/75 backdrop-blur-md",
 }) {
-    useEffect(() => {
-        if (!open) return;
-        const handleKeyDown = (e) => e.key === "Escape" && onClose?.();
-        document.body.style.overflow = "hidden";
-        window.addEventListener("keydown", handleKeyDown);
-        return () => {
-            document.body.style.overflow = "";
-            window.removeEventListener("keydown", handleKeyDown);
-        };
-    }, [open, onClose]);
+    useOverlayLock(open, { onEscape: onClose });
 
     if (!open) return null;
 

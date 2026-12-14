@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { FiCheckCircle, FiClock } from "react-icons/fi";
 import { Button, ErrorState, LoadingState } from "@/components/ui";
 import { formatINR, formatOrderId } from "@/lib/format";
+import { isCreditPayment } from "@/lib/orders";
 import { fetchCustomOrder, startCustomOrderSession } from "@/services/CustomOrderService";
 import { useAuthStore, userIdFromToken } from "@/store/authStore";
 import { useOrderListStore } from "@/store/orderStore";
 import { useUiStore } from "@/store/uiStore";
+import OrderConfirmation from "./OrderConfirmation";
 
 // AppProviders restores the session and cart after this page mounts; changing them earlier would be overwritten.
 const whenHydrated = (store) =>
@@ -49,6 +51,10 @@ export default function CustomOrderCheckout({ token }) {
         const openOrder = async () => {
             const order = (await fetchCustomOrder(token)).data;
             if (order.status !== "open") {
+                if (order.status === "paid") {
+                    await whenHydrated(useOrderListStore);
+                    useOrderListStore.getState().clearCustomOrder(token);
+                }
                 if (active) setView(order);
                 return;
             }
@@ -75,7 +81,16 @@ export default function CustomOrderCheckout({ token }) {
         openOrder().catch((err) => {
             if (!active) return;
             if (err.status === 409 || err.status === 410) {
-                fetchCustomOrder(token).then((res) => active && setView(res.data), () => active && setError(err));
+                fetchCustomOrder(token).then(
+                    async (res) => {
+                        if (res.data?.status === "paid") {
+                            await whenHydrated(useOrderListStore);
+                            useOrderListStore.getState().clearCustomOrder(token);
+                        }
+                        if (active) setView(res.data);
+                    },
+                    () => active && setError(err)
+                );
             } else {
                 setError(err);
             }
@@ -100,11 +115,53 @@ export default function CustomOrderCheckout({ token }) {
     }
 
     if (view?.status === "paid") {
+        const order = view.order;
+        const isCredit = isCreditPayment(order?.paymentMethod);
+        const orderRef = order?._id ? `Order ${formatOrderId(order._id)}` : "This order";
+        const amount = order?.paidAmount ?? view.total;
+        const amountText = amount ? ` (${formatINR(amount)})` : "";
+
+        if (order?._id) {
+            return (
+                <div className="mx-auto max-w-lg rounded-3xl border border-white/10 bg-white/[0.04] p-5 text-white shadow-2xl sm:p-7">
+                    <OrderConfirmation
+                        order={{ ...order, paidAmount: amount }}
+                        badgeText={
+                            isCredit
+                                ? `Order Placed · Pay on Credit${order.creditDays ? ` · Net ${order.creditDays} Days` : ""}`
+                                : "Payment Verified · Trade Order Placed"
+                        }
+                        title={
+                            isCredit ? (
+                                <>
+                                    Order Already <span className="text-orange-500">Placed</span>
+                                </>
+                            ) : (
+                                <>
+                                    Order Already <span className="text-orange-500">Paid</span>
+                                </>
+                            )
+                        }
+                        subtitle={
+                            isCredit
+                                ? `${orderRef} for ${view.customerName} was placed on credit${amountText}. Here is your order confirmation:`
+                                : `${orderRef} for ${view.customerName} was paid${amountText}. Here is your order confirmation:`
+                        }
+                        secondaryHref="/"
+                        secondaryLabel="Continue to Torque Block Trade"
+                    />
+                </div>
+            );
+        }
+
         return (
-            <ResultCard icon={<FiCheckCircle size={26} />} title="Order already paid">
+            <ResultCard
+                icon={<FiCheckCircle size={26} />}
+                title={isCredit ? "Order already placed" : "Order already paid"}
+            >
                 <p className="mt-2 text-sm text-zinc-300">
-                    {view.order?._id ? `Order ${formatOrderId(view.order._id)}` : "This order"} for {view.customerName} was paid
-                    {view.order?.paidAmount ? ` (${formatINR(view.order.paidAmount)})` : ""}. You can track it in My Orders.
+                    {orderRef} for {view.customerName} {isCredit ? "was placed on credit" : "was paid"}
+                    {amountText}. You can track it in My Orders.
                 </p>
             </ResultCard>
         );

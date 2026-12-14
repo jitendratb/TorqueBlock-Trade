@@ -2,8 +2,7 @@ import clsx from "clsx";
 import { FaStar } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import { TRADE_PROOF } from "@/constants/trust";
-
-const formatCount = (count) => count.toLocaleString("en-IN");
+import { formatCount, formatRating } from "@/lib/format";
 
 function ProofCount({ className }) {
     return <span className={clsx("font-black leading-none tracking-tight text-white", className)}>{TRADE_PROOF.dealers}</span>;
@@ -52,7 +51,7 @@ export function TradeProofCard({ google, className }) {
                         <div>
                             <p className="flex items-center gap-2">
                                 <span className="text-lg font-black tracking-tight text-white">
-                                    {google.rating.toFixed(1)}
+                                    {formatRating(google.rating)}
                                     <span className="text-xs font-semibold tracking-normal text-white/60">/5</span>
                                 </span>
                                 <Stars className="flex text-sm" />
@@ -76,7 +75,7 @@ export function TradeProofPill({ google, className }) {
                     <span aria-hidden="true" className="h-4 w-px shrink-0 bg-white/20" />
                     <p className="flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-medium text-white/75 sm:gap-1.5">
                         <FcGoogle aria-hidden="true" className="text-sm sm:text-lg" />
-                        <span className="font-black text-white sm:text-sm">{google.rating.toFixed(1)}</span>
+                        <span className="font-black text-white sm:text-sm">{formatRating(google.rating)}</span>
                         <FaStar aria-hidden="true" className="text-[10px] text-amber-400 sm:hidden" />
                         <Stars className="hidden text-xs sm:flex" />
                         <span className="sr-only sm:not-sr-only">{formatCount(google.count)} Google Reviews</span>

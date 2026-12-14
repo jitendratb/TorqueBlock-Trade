@@ -1,6 +1,20 @@
+import { toMobile } from "./validation";
+
 const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 
 export const formatINR = (value) => (value == null || Number.isNaN(Number(value)) ? "—" : inr.format(Number(value)));
+
+const count = new Intl.NumberFormat("en-IN");
+
+export const formatCount = (value) => count.format(Number(value) || 0);
+
+export const formatRating = (value) => (Number(value) || 0).toFixed(1);
+
+// "+91 98765 43210" for a 10-digit Indian mobile; anything else is shown as given.
+export const formatMobile = (phone) => {
+    const digits = toMobile(phone);
+    return digits.length === 10 ? `+91 ${digits.slice(0, 5)} ${digits.slice(5)}` : String(phone ?? "");
+};
 
 export const formatPercent = (value) => `${Math.round((value || 0) * 100)}%`;
 

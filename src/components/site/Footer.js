@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { FaHeadset, FaLayerGroup, FaStore } from "react-icons/fa";
 import { FOOTER_BADGES } from "@/constants/trust";
+import { useAuthNavigate } from "@/hooks/useAuthNavigate";
 import { stockHref } from "@/lib/catalog.utils";
 import { useAuthStore } from "@/store/authStore";
 import { useUiStore } from "@/store/uiStore";
@@ -10,12 +10,12 @@ import BrandLockup from "./BrandLockup";
 import { ContactLinks, HubList, LinkColumn, SocialLinks } from "./ContactBlocks";
 
 export function FooterAccountLinks() {
-    const router = useRouter();
     const token = useAuthStore((s) => s.token);
     const openLogin = useUiStore((s) => s.openLogin);
     const setOrderListOpen = useUiStore((s) => s.setOrderListOpen);
 
-    const requireLogin = (path) => () => (token ? router.push(path) : openLogin());
+    const navigate = useAuthNavigate();
+    const requireLogin = (path) => () => navigate(path);
 
     const links = [
         token ? { label: "My Account", onClick: requireLogin("/account") } : { label: "Business Login", onClick: () => openLogin() },

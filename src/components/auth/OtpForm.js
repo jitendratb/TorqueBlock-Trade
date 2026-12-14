@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { FaArrowRight } from "react-icons/fa6";
 import { Button, Field, FormError, Input } from "@/components/ui";
-import { useAsyncAction } from "@/hooks/useAsyncAction";
-import { useCountdown } from "@/hooks/useCountdown";
+import { useOtpFlow } from "@/hooks/useOtpFlow";
 import { digitsOnly, validate } from "@/lib/validation";
 import { sendOtp, verifyOtp } from "@/services/AuthService";
 import { useAuthStore } from "@/store/authStore";
@@ -14,18 +13,10 @@ import OtpStep from "./OtpStep";
 export default function OtpForm({ onSuccess, onRegister }) {
     const startSession = useAuthStore((s) => s.startSession);
     const [phone, setPhone] = useState("");
-    const [otp, setOtp] = useState("");
-    const [otpToken, setOtpToken] = useState("");
-    const { run, busy: loading, error, errorCode, setError } = useAsyncAction();
-    const { seconds: cooldown, start: startCooldown } = useCountdown(0);
+    const otpFlow = useOtpFlow();
+    const { busy: loading, error, errorCode, setError } = otpFlow;
 
-    const sendCode = () =>
-        run(async () => {
-            const res = await sendOtp(phone);
-            setOtpToken(res.otpVerifyToken);
-            setOtp("");
-            startCooldown(30);
-        });
+    const sendCode = () => otpFlow.send(() => sendOtp(phone));
 
     const requestOtp = (e) => {
         e.preventDefault();
@@ -34,18 +25,13 @@ export default function OtpForm({ onSuccess, onRegister }) {
         sendCode();
     };
 
-    const confirmOtp = (e) => {
-        e.preventDefault();
-        const message = validate({ otp });
-        if (message) return setError(message);
-        run(async () => {
+    const confirmOtp = (e) =>
+        otpFlow.verify(e, async (otp, otpToken) => {
             const res = await verifyOtp(otp, otpToken);
-            const profile = await startSession(res.token);
-            onSuccess?.(profile);
+            onSuccess?.(await startSession(res.token));
         });
-    };
 
-    if (!otpToken) {
+    if (!otpFlow.sent) {
         return (
             <div>
                 <AuthHeading>Enter your mobile number to receive an OTP on WhatsApp</AuthHeading>
@@ -112,25 +98,6 @@ export default function OtpForm({ onSuccess, onRegister }) {
     }
 
     return (
-        <OtpStep
-            id="auth-otp"
-            phone={phone}
-            otp={otp}
-            onOtpChange={(val) => {
-                setOtp(val);
-                if (error) setError();
-            }}
-            onSubmit={confirmOtp}
-            onBack={() => {
-                setOtpToken("");
-                setOtp("");
-                setError();
-            }}
-            onResend={sendCode}
-            cooldown={cooldown}
-            loading={loading}
-            loadingText="Verifying…"
-            error={error}
-        />
+        <OtpStep {...otpFlow.stepProps} id="auth-otp" phone={phone} onSubmit={confirmOtp} onResend={sendCode} />
     );
 }

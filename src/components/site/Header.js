@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { FaWhatsapp } from "react-icons/fa";
 import { FiBriefcase, FiCreditCard, FiFileText, FiHome, FiLayers, FiLogOut, FiPackage, FiSearch, FiTruck, FiUser } from "react-icons/fi";
 import { IoMdMenu } from "react-icons/io";
@@ -10,9 +10,10 @@ import clsx from "clsx";
 // Direct file imports (not the folder index): site ↔ orders ↔ catalog indexes would import each other in a loop.
 import HeaderSearch from "@/components/catalog/HeaderSearch";
 import { CartCountBadge } from "@/components/orders/CartTitle";
-import { Button, Drawer, ListButton, SectionLabel } from "@/components/ui";
+import { Button, CountDot, Drawer, ListButton, SectionLabel } from "@/components/ui";
 import { POLICIES } from "@/constants/policies";
 import { useSettings } from "@/context/SettingsContext";
+import { useAuthNavigate } from "@/hooks/useAuthNavigate";
 import { brandNames } from "@/lib/catalog.utils";
 import { whatsappLink } from "@/lib/format";
 import { useAuthStore } from "@/store/authStore";
@@ -41,7 +42,7 @@ const EXPERT_WHATSAPP_MESSAGE ="Hi Torque Block! I'd like to talk to a tyre expe
 
 export default function Header({ searchIndex = [], brands = [] }) {
     const pathname = usePathname();
-    const router = useRouter();
+    const navigate = useAuthNavigate();
     const settings = useSettings();
     const token = useAuthStore((s) => s.token);
     const logout = useAuthStore((s) => s.logout);
@@ -71,9 +72,8 @@ export default function Header({ searchIndex = [], brands = [] }) {
     const expertLink = whatsappLink(settings.contact?.whatsapp, EXPERT_WHATSAPP_MESSAGE);
     const closeMenu = () => setMenuOpen(false);
     const go = (path, requireAuth = false) => () => {
-        if (requireAuth && !token) return openLogin();
         closeMenu();
-        router.push(path);
+        navigate(path, { requireAuth });
     };
 
     return (
@@ -138,16 +138,7 @@ export default function Header({ searchIndex = [], brands = [] }) {
                             onClick={() => setOrderListOpen(true)}
                             icon={<IoCartOutline className="text-xl" />}
                             className={clsx(HEADER_ACTION, "relative")}
-                            badge={
-                                units > 0 ? (
-                                    <span
-                                        aria-hidden="true"
-                                        className="absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-bold leading-none text-white tabular-nums"
-                                    >
-                                        {units > 99 ? "99+" : units}
-                                    </span>
-                                ) : null
-                            }
+                            badge={<CountDot count={units} />}
                         >
                             Cart
                         </Button>
@@ -170,6 +161,7 @@ export default function Header({ searchIndex = [], brands = [] }) {
                 open={menuOpen}
                 onClose={closeMenu}
                 label="Menu"
+                tone="header"
                 header={<BrandLockup name={settings.companyName} href={null} size="sm" />}
             >
                 <div className="flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-5">

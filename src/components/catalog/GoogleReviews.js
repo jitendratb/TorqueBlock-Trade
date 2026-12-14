@@ -5,6 +5,8 @@ import { useState } from "react";
 import { FaExternalLinkAlt, FaStar } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 import HorizontalScroller from "@/components/ui/HorizontalScroller";
+import { formatCount, formatRating } from "@/lib/format";
+import { EXTERNAL_LINK } from "@/lib/links";
 
 function ReviewerAvatar({ src, name }) {
     const [failed, setFailed] = useState(false);
@@ -75,13 +77,13 @@ export default function GoogleReviews({ data }) {
                             <div className="leading-tight">
                                 <div className="flex items-center gap-2">
                                     <span className="text-base font-black text-white">
-                                        {Number(rating).toFixed(1)}
+                                        {formatRating(rating)}
                                         <span className="text-xs font-semibold text-white/50">/5</span>
                                     </span>
                                     <ReviewStars rating={rating} />
                                 </div>
                                 <p className="mt-0.5 text-xs text-white/60">
-                                    Based on {Number(count).toLocaleString("en-IN")} Google Reviews
+                                    Based on {formatCount(count)} Google Reviews
                                 </p>
                             </div>
                         </div>
@@ -89,8 +91,7 @@ export default function GoogleReviews({ data }) {
                         {placeUrl && (
                             <a
                                 href={placeUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                                {...EXTERNAL_LINK}
                                 className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-white transition hover:border-orange-500/50 hover:bg-orange-500/10"
                             >
                                 View on Google

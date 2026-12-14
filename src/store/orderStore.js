@@ -22,6 +22,10 @@ export const useOrderListStore = create(
             clear: () => set({ items: [] }),
             // A custom order link replaces the cart, so the dealer pays exactly the order Torque Block prepared.
             addCustomOrder: (lines) => set({ items: lines }),
+            clearCustomOrder: (token) =>
+                set((state) => ({
+                    items: state.items.filter((i) => i.customOrderToken !== token),
+                })),
         }),
         { name: "trade-order-list", skipHydration: true, partialize: ({ items }) => ({ items }) }
     )

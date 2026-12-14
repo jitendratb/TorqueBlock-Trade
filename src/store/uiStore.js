@@ -18,13 +18,15 @@ export const useUiStore = create((set) => ({
     endAutoPay: () => set({ autoPayToken: null }),
     openLogin: () => set({ loginOpen: true, menuOpen: false }),
     closeLogin: () => set({ loginOpen: false }),
-    setOrderListOpen: (orderListOpen) => set({ orderListOpen, menuOpen: false }),
+    // Opening the cart also clears an "Added to cart" toast, which would cover it.
+    setOrderListOpen: (orderListOpen) => set((s) => ({ orderListOpen, menuOpen: false, toast: s.toast?.line ? null : s.toast })),
     setMenuOpen: (menuOpen) => set({ menuOpen }),
     setVerifyingPayment: (verifyingPayment) => set({ verifyingPayment }),
 
-    notify: (type, text) => {
+    // Shows one toast at a time for 5 seconds. Cart messages pass the cart line to show the tyre.
+    notify: (type, text, line = null) => {
         clearTimeout(toastTimer);
-        set({ toast: { type, text, id: Date.now() } });
+        set({ toast: { type, text, line, id: Date.now() } });
         toastTimer = setTimeout(() => set({ toast: null }), 5000);
     },
     dismissToast: () => set({ toast: null }),

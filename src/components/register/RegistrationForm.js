@@ -8,11 +8,10 @@ import { Button, Checkbox, FormError, FormFields, StatusHeader } from "@/compone
 import { OtpStep } from "@/components/auth";
 import { ADDRESS_FIELDS, REGISTRATION_FIELDS } from "@/constants/forms";
 import { useSettings } from "@/context/SettingsContext";
-import { useAsyncAction } from "@/hooks/useAsyncAction";
-import { useCountdown } from "@/hooks/useCountdown";
 import { useForm } from "@/hooks/useForm";
-import { whatsappLink } from "@/lib/format";
-import { digitsOnly, validate } from "@/lib/validation";
+import { useOtpFlow } from "@/hooks/useOtpFlow";
+import { formatMobile, whatsappLink } from "@/lib/format";
+import { toMobile } from "@/lib/validation";
 import { registerBusinessAccount, verifyRegistrationOtp } from "@/services/AccountService";
 import { useAccountStore } from "@/store/accountStore";
 import { useAuthStore } from "@/store/authStore";
@@ -33,9 +32,8 @@ export default function RegistrationForm() {
     const openLogin = useUiStore((s) => s.openLogin);
     const { contact } = useSettings();
 
-    const queryPhone = digitsOnly(searchParams?.get("phone") || "").slice(-10);
-    const loginPhone = digitsOnly(profile?.phone).slice(-10);
-    const initialPhone = queryPhone || loginPhone;
+    const loginPhone = toMobile(profile?.phone);
+    const initialPhone = toMobile(searchParams?.get("phone")) || loginPhone;
 
     const details = useForm(() => ({
         primaryOwnerName: profile?.name || "",
@@ -43,11 +41,9 @@ export default function RegistrationForm() {
     }));
     const shipping = useForm(BLANK_ADDRESS);
     const [separateShipping, setSeparateShipping] = useState(false);
-    const [otp, setOtp] = useState("");
-    const [otpToken, setOtpToken] = useState("");
     const [registered, setRegistered] = useState(null);
-    const { run, busy: loading, error, errorCode, setError } = useAsyncAction();
-    const { seconds: cooldown, start: startCooldown } = useCountdown(0);
+    const otpFlow = useOtpFlow();
+    const { busy: loading, error, errorCode, setError } = otpFlow;
     const form = details.values;
     const phone = form.primaryOwnerNumber;
 
@@ -55,8 +51,7 @@ export default function RegistrationForm() {
     const register = () => registerBusinessAccount(form, separateShipping ? shipping.values : null);
 
     const onRegistered = async (res) => {
-        setOtpToken("");
-        setOtp("");
+        otpFlow.reset();
         useAccountStore.getState().reset();
         notify("success", res.message || "Business account registered.");
         if (token && loginPhone === phone) await loadProfile();
@@ -68,34 +63,12 @@ export default function RegistrationForm() {
         const detailsValid = details.validate(DETAIL_FIELDS);
         const shippingValid = separateShipping ? shipping.validate(ADDRESS_FIELDS) : true;
         if (!detailsValid || !shippingValid) return setError("Please fix the highlighted fields.");
-        run(async () => {
-            const res = await register();
-            setOtpToken(res.otpVerifyToken);
-            startCooldown(30);
-        });
+        otpFlow.send(register);
     };
 
-    const confirmOtp = (e) => {
-        e.preventDefault();
-        const message = validate({ otp });
-        if (message) return setError(message);
-        run(async () => onRegistered(await verifyRegistrationOtp(otp, otpToken)));
-    };
+    const confirmOtp = (e) => otpFlow.verify(e, async (otp, otpToken) => onRegistered(await verifyRegistrationOtp(otp, otpToken)));
 
-    const resendOtp = () =>
-        run(async () => {
-            const res = await register();
-            setOtpToken(res.otpVerifyToken);
-            setOtp("");
-            startCooldown(30);
-            notify("info", res.message || "A new OTP was sent on WhatsApp.");
-        });
-
-    const editDetails = () => {
-        setOtpToken("");
-        setOtp("");
-        setError();
-    };
+    const resendOtp = () => otpFlow.send(register, (res) => notify("info", res.message || "A new OTP was sent on WhatsApp."));
 
     if (registered) {
         const approvalLink = whatsappLink(
@@ -111,7 +84,7 @@ export default function RegistrationForm() {
                         "Your business"
                     )}{" "}
                     is registered and awaiting approval by our trade team. Once approved, you can log in with{" "}
-                    <span className="font-bold text-[#F59E0B]">+91 {phone}</span>.
+                    <span className="font-bold text-[#F59E0B]">{formatMobile(phone)}</span>.
                 </StatusHeader>
                 <div className="flex flex-col justify-center gap-3 sm:flex-row pt-2">
                     {approvalLink && (
@@ -135,29 +108,24 @@ export default function RegistrationForm() {
         );
     }
 
-    if (otpToken) {
+    if (otpFlow.sent) {
         return (
             <div className="max-w-lg mx-auto">
                 <OtpStep
+                    {...otpFlow.stepProps}
                     id="register-otp"
                     phone={phone}
                     description={
                         <>
                             Enter the 6-digit OTP sent on WhatsApp to{" "}
-                            <span className="font-bold text-white">+91 {phone}</span>. This number becomes your Trade login.
+                            <span className="font-bold text-white">{formatMobile(phone)}</span>. This number becomes your Trade login.
                         </>
                     }
-                    otp={otp}
-                    onOtpChange={setOtp}
                     onSubmit={confirmOtp}
-                    onBack={editDetails}
                     backLabel="Edit details"
                     onResend={resendOtp}
-                    cooldown={cooldown}
-                    loading={loading}
                     loadingText="Registering…"
                     submitLabel="VERIFY & REGISTER"
-                    error={error}
                 />
             </div>
         );

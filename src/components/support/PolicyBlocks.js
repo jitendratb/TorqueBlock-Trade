@@ -1,5 +1,7 @@
 import clsx from "clsx";
+import { TRADE_SETTINGS } from "@/constants/site";
 import { whatsappLink } from "@/lib/format";
+import { EXTERNAL_LINK } from "@/lib/links";
 
 // Building blocks shared by every policy page, so the pages only hold their text.
 
@@ -33,13 +35,7 @@ export function PolicyItem({ children }) {
     );
 }
 
-// Trade desk contact shown at the end of every policy (production numbers).
-const TRADE_DESK = {
-    whatsapp: "916366625625",
-    phone: "+916366625625",
-    phoneDisplay: "+91 6366 625 625",
-    email: "ops@torqueblock.com",
-};
+const TRADE_DESK = TRADE_SETTINGS.contact;
 const LINK = "text-orange-500 hover:underline";
 
 export function PolicyContact({ whatsappNote, children }) {
@@ -47,7 +43,7 @@ export function PolicyContact({ whatsappNote, children }) {
         <PolicyList compact>
             <PolicyItem>
                 <strong>WhatsApp Trade Desk:</strong>{" "}
-                <a href={whatsappLink(TRADE_DESK.whatsapp)} target="_blank" rel="noopener noreferrer" className={LINK}>
+                <a href={whatsappLink(TRADE_DESK.whatsapp)} {...EXTERNAL_LINK} className={LINK}>
                     {TRADE_DESK.phoneDisplay}
                 </a>
                 {whatsappNote && ` (${whatsappNote})`}

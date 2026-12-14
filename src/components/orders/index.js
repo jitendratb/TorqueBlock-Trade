@@ -4,6 +4,7 @@ export { default as CheckoutFlow } from "./CheckoutFlow";
 export { default as CreditStep } from "./CreditStep";
 export { default as CustomOrderCheckout } from "./CustomOrderCheckout";
 export { default as ItemsStep } from "./ItemsStep";
+export { default as OrderConfirmation } from "./OrderConfirmation";
 export { default as OrderDrawer } from "./OrderDrawer";
 export { default as OrderCard } from "./OrderCard";
 export { default as OrderHistory } from "./OrderHistory";

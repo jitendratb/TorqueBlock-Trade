@@ -2,7 +2,7 @@
 
 import { BsLightningChargeFill } from "react-icons/bs";
 import { FaArrowRightLong } from "react-icons/fa6";
-import { FiCreditCard, FiLogIn } from "react-icons/fi";
+import { FiCreditCard } from "react-icons/fi";
 import { Button } from "@/components/ui";
 import CartLineItem from "./CartLineItem";
 import DeliveryAddress from "./DeliveryAddress";

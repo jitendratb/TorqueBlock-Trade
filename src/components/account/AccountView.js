@@ -1,28 +1,18 @@
 "use client";
 
 import { FiUser } from "react-icons/fi";
-import { AuthGateCard } from "@/components/auth";
-import { Card, ErrorState, LoadingState } from "@/components/ui";
-import { useIsMounted } from "@/hooks/useIsMounted";
-import { useAuthStore } from "@/store/authStore";
+import { AuthGateCard, ProfileStatus } from "@/components/auth";
+import { Card } from "@/components/ui";
+import { useProfileStatus } from "@/hooks/useProfileStatus";
 import BusinessAccount from "./BusinessAccount";
 
 // /account — login gate around the business account.
 export default function AccountView() {
-    const isMounted = useIsMounted();
-    const token = useAuthStore((s) => s.token);
-    const profile = useAuthStore((s) => s.profile);
-    const authStatus = useAuthStore((s) => s.status);
+    const status = useProfileStatus();
 
-    if (!isMounted) {
-        return (
-            <Card variant="frosted" className="p-8 sm:p-12 text-center">
-                <LoadingState message="Loading your business account…" />
-            </Card>
-        );
-    }
+    if (status === "ready") return <BusinessAccount />;
 
-    if (!token) {
+    if (status === "guest") {
         return (
             <AuthGateCard
                 icon={<FiUser className="text-2xl" />}
@@ -32,25 +22,14 @@ export default function AccountView() {
         );
     }
 
-    if (!profile) {
-        if (authStatus === "error") {
-            return (
-                <Card variant="frosted" className="p-8 text-center">
-                    <ErrorState
-                        title="Failed to Load Account"
-                        message="We couldn't retrieve your business account. Please verify your connection or try again."
-                        onRetry={() => useAuthStore.getState().loadProfile()}
-                        retryText="Retry"
-                    />
-                </Card>
-            );
-        }
-        return (
-            <Card variant="frosted" className="p-8 sm:p-12 text-center">
-                <LoadingState message="Loading your business account…" />
-            </Card>
-        );
-    }
-
-    return <BusinessAccount />;
+    return (
+        <Card variant="frosted" className="p-8 text-center sm:p-12">
+            <ProfileStatus
+                status={status}
+                loadingMessage="Loading your business account…"
+                errorTitle="Failed to Load Account"
+                errorMessage="We couldn't retrieve your business account. Please verify your connection or try again."
+            />
+        </Card>
+    );
 }

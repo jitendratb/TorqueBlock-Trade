@@ -1,11 +1,10 @@
 import Link from "next/link";
 import clsx from "clsx";
 import { FiChevronRight } from "react-icons/fi";
+import { externalLinkProps } from "@/lib/links";
 
 const BASE =
     "group flex w-full items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 text-left text-white transition hover:border-orange-500/40 hover:bg-white/[0.07] active:scale-[0.98]";
-
-const externalProps = (href = "") => (/^https?:/.test(href) ? { target: "_blank", rel: "noopener noreferrer" } : {});
 
 /**
  * Menu row (same as the website side menu): orange icon + label on the left, `trailing` (default chevron) on the right.
@@ -28,7 +27,7 @@ export default function ListButton({ href, icon, title, trailing, className, ...
 
     if (href) {
         return (
-            <Link href={href} className={clsx(BASE, className)} {...externalProps(href)} {...props}>
+            <Link href={href} className={clsx(BASE, className)} {...externalLinkProps(href)} {...props}>
                 {content}
             </Link>
         );

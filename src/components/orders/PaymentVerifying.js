@@ -1,19 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
 import { IoLockClosedOutline, IoShieldCheckmarkOutline } from "react-icons/io5";
+import { useOverlayLock } from "@/hooks/useOverlayLock";
 import { useUiStore } from "@/store/uiStore";
 
 export default function PaymentVerifying() {
     const verifying = useUiStore((s) => s.verifyingPayment);
 
-    useEffect(() => {
-        if (!verifying) return;
-        document.body.style.overflow = "hidden";
-        return () => {
-            document.body.style.overflow = "";
-        };
-    }, [verifying]);
+    useOverlayLock(verifying);
 
     if (!verifying) return null;
 

@@ -1,5 +1,5 @@
 import { ADDRESS_KEYS } from "@/constants/forms";
-import { digitsOnly, validate } from "@/lib/validation";
+import { toMobile, validate } from "@/lib/validation";
 
 const pick = (source = {}, keys) => Object.fromEntries(keys.map((key) => [key, source?.[key] || ""]));
 
@@ -15,7 +15,7 @@ export const profileToBilling = (profile, account) => {
     return {
         businessName: address.businessName || account?.businessName || "",
         contactName: address.contactName || profile?.name || "",
-        phone: digitsOnly(address.phone || profile?.phone).slice(-10),
+        phone: toMobile(address.phone || profile?.phone),
         email: address.email || profile?.email || "",
         gstin: address.gstin || account?.gstin || profile?.gstin || "",
         ...pick(address, ADDRESS_KEYS),
@@ -26,7 +26,7 @@ export const profileToBilling = (profile, account) => {
 export const branchToBilling = (branch, account, profile) => ({
     businessName: account?.businessName || profile?.address?.businessName || "",
     contactName: branch?.contactPerson || profile?.name || "",
-    phone: digitsOnly(branch?.phone || profile?.phone).slice(-10),
+    phone: toMobile(branch?.phone || profile?.phone),
     email: branch?.email || profile?.email || "",
     gstin: branch?.gstin || account?.gstin || profile?.gstin || "",
     ...pick(branch?.address, ADDRESS_KEYS),

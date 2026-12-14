@@ -3,9 +3,10 @@
 import { Suspense } from "react";
 import { FaWhatsapp } from "react-icons/fa";
 import { FiCheckCircle, FiClock, FiEdit2 } from "react-icons/fi";
-import { Button, Card, ErrorState, LoadingState, StatusHeader } from "@/components/ui";
+import { ProfileStatus } from "@/components/auth";
+import { Button, Card, LoadingState, StatusHeader } from "@/components/ui";
 import { useSettings } from "@/context/SettingsContext";
-import { useIsMounted } from "@/hooks/useIsMounted";
+import { useProfileStatus } from "@/hooks/useProfileStatus";
 import { whatsappLink } from "@/lib/format";
 import { useAuthStore, selectHasDetails } from "@/store/authStore";
 import RegistrationForm from "./RegistrationForm";
@@ -80,28 +81,19 @@ function StatusPanel({ profile }) {
 }
 
 export default function TradeRegistration() {
-    const isMounted = useIsMounted();
-    const token = useAuthStore((s) => s.token);
+    const status = useProfileStatus();
     const profile = useAuthStore((s) => s.profile);
-    const status = useAuthStore((s) => s.status);
     const hasDetails = useAuthStore(selectHasDetails);
 
-    if (!isMounted) {
-        return <LoadingState message="Loading your trade account…" />;
-    }
-
-    if (token && !profile) {
-        if (status === "error") {
-            return (
-                <ErrorState
-                    title="Account Unavailable"
-                    message="We couldn't retrieve your trade profile. Please verify your connection or try again."
-                    onRetry={() => useAuthStore.getState().loadProfile()}
-                    retryText="Retry"
-                />
-            );
-        }
-        return <LoadingState message="Loading your trade account…" />;
+    if (status === "loading" || status === "error") {
+        return (
+            <ProfileStatus
+                status={status}
+                loadingMessage="Loading your trade account…"
+                errorTitle="Account Unavailable"
+                errorMessage="We couldn't retrieve your trade profile. Please verify your connection or try again."
+            />
+        );
     }
 
     return (

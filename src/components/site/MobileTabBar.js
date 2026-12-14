@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { FiFileText, FiHome, FiSearch, FiUser } from "react-icons/fi";
 import { IoCartOutline } from "react-icons/io5";
+import { CountDot } from "@/components/ui";
+import { useAuthNavigate } from "@/hooks/useAuthNavigate";
 import { useAuthStore } from "@/store/authStore";
 import { selectUnits, useOrderListStore } from "@/store/orderStore";
 import { useUiStore } from "@/store/uiStore";
@@ -18,13 +20,11 @@ function ActiveDot({ active }) {
 // Phone-only bottom navigation; md and up use the header.
 export default function MobileTabBar() {
     const pathname = usePathname();
-    const router = useRouter();
     const token = useAuthStore((s) => s.token);
     const units = useOrderListStore(selectUnits);
-    const openLogin = useUiStore((s) => s.openLogin);
     const setOrderListOpen = useUiStore((s) => s.setOrderListOpen);
 
-    const guarded = (path) => () => (token ? router.push(path) : openLogin());
+    const navigate = useAuthNavigate();
     const isActive = (path) => (path === "/" ? pathname === "/" : pathname?.startsWith(path));
 
     const links = [
@@ -53,11 +53,7 @@ export default function MobileTabBar() {
                 <button type="button" onClick={() => setOrderListOpen(true)} aria-label={`Cart, ${units} items`} className={`${TAB} ${tabTone(false)}`}>
                     <span className="relative">
                         <IoCartOutline className="text-[22px]" />
-                        {units > 0 && (
-                            <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-orange-500 px-1 text-[9px] font-black leading-none text-white">
-                                {units > 99 ? "99+" : units}
-                            </span>
-                        )}
+                        <CountDot count={units} size="sm" />
                     </span>
                     Cart
                 </button>
@@ -66,7 +62,7 @@ export default function MobileTabBar() {
                     <button
                         key={path}
                         type="button"
-                        onClick={guarded(path)}
+                        onClick={() => navigate(path)}
                         aria-current={isActive(path) ? "page" : undefined}
                         className={`${TAB} ${tabTone(isActive(path))}`}
                     >

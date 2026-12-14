@@ -2,6 +2,7 @@
 
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa6";
 import { Button, FormError, OtpInput } from "@/components/ui";
+import { formatMobile } from "@/lib/format";
 import AuthHeading from "./AuthHeading";
 
 /**
@@ -28,7 +29,7 @@ export default function OtpStep({
     return (
         <div>
             <AuthHeading>
-                {description || `Enter the ${length}-digit code sent to +91 ${phone.slice(0, 3)}-${phone.slice(3, 6)}-${phone.slice(6)} ${channel}`.trim()}
+                {description || `Enter the ${length}-digit code sent to ${formatMobile(phone)} ${channel}`.trim()}
             </AuthHeading>
 
             <form onSubmit={onSubmit} className="space-y-4">

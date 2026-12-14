@@ -4,6 +4,7 @@
 export { default as Button } from "./Button";
 export { default as Card } from "./Card";
 export { default as Chip } from "./Chip";
+export { default as CountDot } from "./CountDot";
 export { default as ConfirmInline } from "./ConfirmInline";
 export { default as Drawer, CloseButton } from "./Drawer";
 export { default as ListButton } from "./ListButton";
