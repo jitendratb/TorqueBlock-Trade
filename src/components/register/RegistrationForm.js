@@ -16,6 +16,7 @@ import { registerBusinessAccount, verifyRegistrationOtp } from "@/services/Accou
 import { useAccountStore } from "@/store/accountStore";
 import { useAuthStore } from "@/store/authStore";
 import { useUiStore } from "@/store/uiStore";
+import AlreadyRegisteredModal, { ALREADY_REGISTERED_CODES } from "./AlreadyRegisteredModal";
 
 const DETAIL_FIELDS = [...REGISTRATION_FIELDS, ...ADDRESS_FIELDS];
 const BLANK_ADDRESS = Object.fromEntries(ADDRESS_FIELDS.map((f) => [f.name, ""]));
@@ -45,6 +46,7 @@ export default function RegistrationForm() {
     const otpFlow = useOtpFlow();
     const { busy: loading, error, errorCode, setError } = otpFlow;
     const form = details.values;
+    const alreadyRegistered = ALREADY_REGISTERED_CODES.includes(errorCode);
     const phone = form.primaryOwnerNumber;
 
     // Sends (or re-sends) the WhatsApp OTP for the details entered so far.
@@ -176,13 +178,18 @@ export default function RegistrationForm() {
                 </>
             )}
 
-            {error && <FormError>{error}</FormError>}
+            {error && !alreadyRegistered && <FormError>{error}</FormError>}
 
-            {errorCode === "ACCOUNT_EXISTS" && (
-                <Button variant="outline" full onClick={openLogin}>
-                    Log In
-                </Button>
-            )}
+            <AlreadyRegisteredModal
+                code={alreadyRegistered ? errorCode : ""}
+                message={error}
+                phone={phone}
+                onClose={() => setError()}
+                onLogin={() => {
+                    setError();
+                    openLogin();
+                }}
+            />
 
             <Button
                 type="submit"
