@@ -3,7 +3,7 @@
 import { Suspense, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Chip, EmptyState, ErrorState, Pagination } from "@/components/ui";
 import { useStockFilters } from "@/hooks/useStockFilters";
-import { EMPTY_FILTERS, filterProducts, scrollToStock } from "@/lib/catalog.utils";
+import { EMPTY_FILTERS, filterProducts, isSizeQuery, scrollToStock } from "@/lib/catalog.utils";
 import { searchCatalog } from "@/services/CatalogService";
 import { useAuthStore, selectIsApproved } from "@/store/authStore";
 import { useCatalogStore } from "@/store/catalogStore";
@@ -81,6 +81,8 @@ function StockListContent({ stock }) {
     const startIndex = (currentPage - 1) * PAGE_SIZE;
     const endIndex = Math.min(startIndex + PAGE_SIZE, filtered.length);
     const currentProducts = filtered.slice(startIndex, endIndex);
+    // A size search already shows that size's own price in each row; the range helps when browsing a brand or model.
+    const showRange = !isSizeQuery(filters.query);
 
     useEffect(() => {
         if (isApproved) loadTradePrices();
@@ -120,6 +122,7 @@ function StockListContent({ stock }) {
                             product={product}
                             isApproved={isApproved}
                             tradePrices={tradePrices}
+                            showRange={showRange}
                         />
                     ))}
                 </div>

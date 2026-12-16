@@ -8,7 +8,10 @@ import { MdTwoWheeler } from "react-icons/md";
 import { PiArrowUpBold } from "react-icons/pi";
 import { Button, GhostInput, Spinner } from "@/components/ui";
 import { findSearchTarget, inlineCompletion, localSuggestions, sizeKey, sizeMatches, tyreHref } from "@/lib/catalog.utils";
+import { formatINR } from "@/lib/format";
 import { suggestCatalog } from "@/services/CatalogService";
+import { selectIsApproved, useAuthStore } from "@/store/authStore";
+import { useCatalogStore } from "@/store/catalogStore";
 
 const MIN_QUERY_LENGTH = 2;
 const NO_ITEMS = [];
@@ -100,7 +103,7 @@ function useSizeChips(apiItems, rows, index) {
     }, [apiItems, rows, stockBySize]);
 }
 
-function SizeResults({ chips, items, total, query, onChip, onPick, onViewAll }) {
+function SizeResults({ chips, items, total, query, prices, onChip, onPick, onViewAll }) {
     return (
         <div>
             {chips.length > 0 && (
@@ -122,7 +125,7 @@ function SizeResults({ chips, items, total, query, onChip, onPick, onViewAll }) 
             )}
 
             <SuggestionGroup Icon={FiTag} title={`Matching Tyres · ${total}`}>
-                <TyreSizeRows items={items} query={query} onPick={onPick} />
+                <TyreSizeRows items={items} query={query} prices={prices} onPick={onPick} />
             </SuggestionGroup>
 
             <button
@@ -137,7 +140,8 @@ function SizeResults({ chips, items, total, query, onChip, onPick, onViewAll }) 
     );
 }
 
-function TyreSizeRows({ items, query, onPick }) {
+// prices: trade price per size id, only for approved dealers, so a size search answers "what does it cost" right away.
+function TyreSizeRows({ items, query, prices, onPick }) {
     return (
         <div className="flex flex-col gap-0.5">
             {items.map((item) => (
@@ -151,9 +155,13 @@ function TyreSizeRows({ items, query, onPick }) {
                         {item.name} <HighlightedSize size={item.size} query={query} />
                         {item.detail && <span className="text-zinc-300"> {item.detail}</span>}
                     </span>
-                    <span className="shrink-0 rounded-full bg-white/15 px-2 sm:px-2.5 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wide text-zinc-200">
-                        {item.isTube ? "Tube" : "Size"}
-                    </span>
+                    {prices?.[item.id] ? (
+                        <span className="shrink-0 text-[13px] sm:text-sm font-black tabular-nums text-white">{formatINR(prices[item.id])}</span>
+                    ) : (
+                        <span className="shrink-0 rounded-full bg-white/15 px-2 sm:px-2.5 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wide text-zinc-200">
+                            {item.isTube ? "Tube" : "Size"}
+                        </span>
+                    )}
                 </button>
             ))}
         </div>
@@ -247,6 +255,9 @@ export default function CatalogSearchBox({
     className,
 }) {
     const router = useRouter();
+    const isApproved = useAuthStore(selectIsApproved);
+    const tradePrices = useCatalogStore((s) => s.tradePrices);
+    const loadTradePrices = useCatalogStore((s) => s.loadTradePrices);
     const isHeader = variant === "header";
     const [text, setText] = useState(initialQuery || "");
     const [focused, setFocused] = useState(false);
@@ -295,6 +306,10 @@ export default function CatalogSearchBox({
     useEffect(() => {
         if (autoFocus) inputRef.current?.focus();
     }, [autoFocus]);
+
+    useEffect(() => {
+        if (open && isApproved) loadTradePrices();
+    }, [open, isApproved, loadTradePrices]);
 
     useEffect(() => {
         if (!enableShortcut) return;
@@ -500,6 +515,7 @@ export default function CatalogSearchBox({
                             items={sizeResults.slice(0, SIZE_ROWS_SHOWN)}
                             total={sizeResults.length}
                             query={query}
+                            prices={isApproved ? tradePrices : null}
                             onChip={(chip) => search(chip.query)}
                             onPick={(item) => navigateTo(item.path)}
                             onViewAll={() => search(text)}

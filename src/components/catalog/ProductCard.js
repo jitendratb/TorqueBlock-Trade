@@ -8,7 +8,8 @@ import { useCardLink } from "@/hooks/useCardLink";
 import { useImageCarousel } from "@/hooks/useImageCarousel";
 import { useInView } from "@/hooks/useInView";
 import { useProductFamily } from "@/hooks/useProductFamily";
-import { tyreHref } from "@/lib/catalog.utils";
+import { tradePriceRange, tyreHref } from "@/lib/catalog.utils";
+import { formatINR } from "@/lib/format";
 import { extractProductImages } from "@/lib/image";
 import SizeDetailModal from "./SizeDetailModal";
 import StockTable from "./StockTable";
@@ -17,6 +18,7 @@ function ProductCard({
   product,
   isApproved,
   tradePrices,
+  showRange = false,
   titleAs: Title = "h3",
 }) {
   const href = tyreHref(product);
@@ -31,6 +33,10 @@ function ProductCard({
   const carousel = useImageCarousel(allImages);
   const openCard = useCardLink(href);
   const [selectedSize, setSelectedSize] = useState(null);
+  const range = useMemo(
+    () => (showRange && isApproved ? tradePriceRange(product.sizes, tradePrices) : null),
+    [showRange, isApproved, product.sizes, tradePrices],
+  );
 
   return (
     <>
@@ -95,6 +101,16 @@ function ProductCard({
                 <BsLightningChargeFill className="text-xs sm:text-sm shrink-0 text-orange-500" />
                 <span>{product.category?.name || "SUPER SPORT"}</span>
               </div>
+
+              {range?.count > 1 && (
+                <p className="mb-2 sm:mb-3 inline-flex flex-wrap items-baseline gap-x-1.5 rounded-lg border border-orange-500/25 bg-orange-500/[0.07] px-2.5 py-1">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-orange-500">Price range</span>
+                  <span className="text-sm font-black tabular-nums text-white">
+                    {formatINR(range.min)}
+                    {range.min !== range.max && <span className="text-zinc-300"> – {formatINR(range.max)}</span>}
+                  </span>
+                </p>
+              )}
 
               {heroText && (
                 <p className="line-clamp-2 text-xs sm:text-sm text-zinc-300 font-medium leading-relaxed">

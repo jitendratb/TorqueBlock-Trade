@@ -7,13 +7,13 @@ import { HiSparkles } from "react-icons/hi2";
 import { Breadcrumbs, Button, Card, CustomImage, PanelHeader, ShareButtons } from "@/components/ui";
 import { useImageCarousel } from "@/hooks/useImageCarousel";
 import { useProductFamily } from "@/hooks/useProductFamily";
-import { buildProductParagraphs, tyreHref } from "@/lib/catalog.utils";
+import { buildProductParagraphs, tradePriceRange, tyreHref } from "@/lib/catalog.utils";
 import { extractProductImages } from "@/lib/image";
 import { selectIsApproved, useAuthStore } from "@/store/authStore";
 import { useCatalogStore } from "@/store/catalogStore";
 import { useUiStore } from "@/store/uiStore";
 import PhotoViewer from "./PhotoViewer";
-import PriceRange from "./PriceRange";
+import PriceRange, { SizePrice } from "./PriceRange";
 import ProductAssurances from "./ProductAssurances";
 import SizeDetailModal from "./SizeDetailModal";
 import SizeSpecs from "./SizeSpecs";
@@ -65,6 +65,12 @@ export default function ProductDetail({ product, size = null }) {
         }
         return null;
     }, [product.sizes, tradePrices, familyData]);
+
+    const otherSizes = useMemo(() => {
+        if (!size || !modelHref) return null;
+        const others = (product.sizes || []).filter((s) => s.id !== size.id);
+        return others.length ? { href: modelHref, count: others.length, range: tradePriceRange(others, tradePrices) } : null;
+    }, [size, modelHref, product.sizes, tradePrices]);
 
     const headlineParts = useMemo(() => {
         const fullName = product.name || "";
@@ -264,9 +270,20 @@ export default function ProductDetail({ product, size = null }) {
                                 {heroDescription}
                             </p>
 
-                            <PriceRange range={priceRange} isApproved={isApproved} onLogin={openLogin} />
+                            {size ? (
+                                <SizePrice
+                                    product={product}
+                                    size={size}
+                                    tradePrice={tradePrices?.[size.id]}
+                                    isApproved={isApproved}
+                                    onLogin={openLogin}
+                                    otherSizes={otherSizes}
+                                />
+                            ) : (
+                                <PriceRange range={priceRange} isApproved={isApproved} onLogin={openLogin} />
+                            )}
 
-                            <div className="w-full">
+                            {!size && (
                                 <Button
                                     variant="gradient"
                                     size="lg"
@@ -280,7 +297,7 @@ export default function ProductDetail({ product, size = null }) {
                                 >
                                     View All {product.sizes?.length || 1} Sizes
                                 </Button>
-                            </div>
+                            )}
 
                             <ProductAssurances />
                         </div>

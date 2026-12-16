@@ -96,6 +96,12 @@ export function findSearchTarget(index, query) {
     return product.sizes.length === 1 && /\d/.test(query) ? tyreHref(product, product.sizes[0]) : tyreHref(product);
 }
 
+// Lowest and highest trade price of the given sizes; null when none has a price.
+export function tradePriceRange(sizes = [], tradePrices = null) {
+    const prices = sizes.map((s) => tradePrices?.[s.id] ?? s.tradePrice).filter((p) => typeof p === "number" && p > 0);
+    return prices.length ? { min: Math.min(...prices), max: Math.max(...prices), count: prices.length } : null;
+}
+
 // "100/90", "100/90-19", "120/70 ZR17", "2.75-18": a size search lists that size across every brand.
 const SIZE_QUERY = /\d{2,3}\s*\/\s*\d{1,3}|\d\.\d{2}\s*[-\s]\s*\d{2}/;
 export const isSizeQuery = (query) => SIZE_QUERY.test(String(query || ""));
