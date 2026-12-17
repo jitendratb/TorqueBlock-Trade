@@ -1,12 +1,18 @@
 "use client";
 
+import { useMemo } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { FiArrowRight } from "react-icons/fi";
 import { HiSparkles } from "react-icons/hi2";
 import { CarouselArrows, CarouselDots, CustomImage, Modal, ShareButtons } from "@/components/ui";
 import { useCartLine } from "@/hooks/useCartLine";
 import { useImageCarousel } from "@/hooks/useImageCarousel";
+import { useProductFamily } from "@/hooks/useProductFamily";
 import { tyreHref } from "@/lib/catalog.utils";
+import { extractProductImages } from "@/lib/image";
+import { selectIsApproved, useAuthStore } from "@/store/authStore";
+import { useCatalogStore } from "@/store/catalogStore";
 import { useUiStore } from "@/store/uiStore";
 import StockBadge from "./StockBadge";
 import { CartActions, FitmentBadge, PriceStrip } from "./StockRow";
@@ -103,5 +109,25 @@ export default function SizeDetailModal({ product, size, images = [], descriptio
                 )}
             </div>
         </Modal>
+    );
+}
+
+export function SearchSizeModal({ product, size, onClose }) {
+    const isApproved = useAuthStore(selectIsApproved);
+    const tradePrices = useCatalogStore((s) => s.tradePrices);
+    const family = useProductFamily(product.identifier);
+    const images = useMemo(() => extractProductImages(product, family), [product, family]);
+
+    return createPortal(
+        <SizeDetailModal
+            product={product}
+            size={size}
+            images={images}
+            description={family?.hero?.subtitle || family?.description || ""}
+            isApproved={isApproved}
+            tradePrice={tradePrices?.[size.id]}
+            onClose={onClose}
+        />,
+        document.body
     );
 }

@@ -102,16 +102,6 @@ function ProductCard({
                 <span>{product.category?.name || "SUPER SPORT"}</span>
               </div>
 
-              {range?.count > 1 && (
-                <p className="mb-2 sm:mb-3 inline-flex flex-wrap items-baseline gap-x-1.5 rounded-lg border border-orange-500/25 bg-orange-500/[0.07] px-2.5 py-1">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-orange-500">Price range</span>
-                  <span className="text-sm font-black tabular-nums text-white">
-                    {formatINR(range.min)}
-                    {range.min !== range.max && <span className="text-zinc-300"> – {formatINR(range.max)}</span>}
-                  </span>
-                </p>
-              )}
-
               {heroText && (
                 <p className="line-clamp-2 text-xs sm:text-sm text-zinc-300 font-medium leading-relaxed">
                   {heroText}

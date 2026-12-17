@@ -81,14 +81,24 @@ export function filterProducts(products, { query, brand, category }, matchedIds 
 }
 
 // The fields search needs, so the hero search can match tyres without the whole stock payload.
+// Image, stock and price are there so a size picked from the results opens its size card (SizeDetailModal).
 export const toSearchIndex = (products = []) =>
     products.map((p) => ({
         id: p.id,
         identifier: p.identifier,
         name: p.name,
-        brand: p.brand ? { name: p.brand.name } : null,
+        image: p.image,
+        brand: p.brand ? { id: p.brand.id, name: p.brand.name } : null,
         category: p.category ? { name: p.category.name } : null,
-        sizes: p.sizes.map((s) => ({ id: s.id, size: s.size, position: s.position, spec: s.spec })),
+        sizes: p.sizes.map((s) => ({
+            id: s.id,
+            size: s.size,
+            position: s.position,
+            spec: s.spec,
+            stock: s.stock,
+            availability: s.availability,
+            tradePrice: s.tradePrice,
+        })),
     }));
 
 const normalize = (text) => String(text || "").toLowerCase().replace(/[^a-z0-9]/g, "");

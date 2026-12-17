@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 
 // Clicks on these keep their own behaviour instead of opening the card.
-const INTERACTIVE = "a, button, input, select, textarea, label, [role='button'], [data-card-ignore]";
+export const INTERACTIVE = "a, button, input, select, textarea, label, [role='button'], [data-card-ignore]";
 
 export function useCardLink(href) {
     const router = useRouter();

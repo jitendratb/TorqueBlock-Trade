@@ -394,7 +394,7 @@ export default function ProductDetail({ product, size = null }) {
                         }
                     />
 
-                    <StockTable product={product} sizes={sizesToDisplay} isApproved={isApproved} tradePrices={tradePrices} onSelectSize={size ? undefined : setSelectedSize} className="relative" />
+                    <StockTable product={product} sizes={sizesToDisplay} isApproved={isApproved} tradePrices={tradePrices} onSelectSize={setSelectedSize} className="relative" />
                 </Card>
             </div>
 

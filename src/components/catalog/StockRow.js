@@ -6,6 +6,7 @@ import clsx from "clsx";
 import { FiLock, FiShoppingCart } from "react-icons/fi";
 import { Badge, Button, QuantityInput, ShareButtons } from "@/components/ui";
 import { tyreHref } from "@/lib/catalog.utils";
+import { INTERACTIVE } from "@/hooks/useCardLink";
 import { useCartLine } from "@/hooks/useCartLine";
 import { useUiStore } from "@/store/uiStore";
 import StockBadge from "./StockBadge";
@@ -15,6 +16,7 @@ export const STOCK_GRID =
     "md:grid-cols-[minmax(7.5rem,1.4fr)_0.8fr_1.1fr_1fr_210px] lg:grid-cols-[minmax(9.5rem,1.3fr)_0.7fr_1fr_1.1fr_190px] xl:grid-cols-[minmax(8rem,1.4fr)_0.8fr_1.1fr_1.1fr_260px]";
 
 const MOBILE_BUTTON = "!min-h-11 !rounded-xl !text-sm whitespace-nowrap";
+export const ROW_HOVER = "cursor-pointer rounded-xl transition-all duration-300 hover:bg-white/[0.06] hover:ring-1 hover:ring-inset hover:ring-orange-500/35 hover:shadow-[0_0_30px_rgba(255,105,0,0.15)] active:bg-white/[0.08]";
 
 // With onClick (product page, product cards) the size opens the size popup, otherwise it links to the size page.
 function SizeLabel({ href, onClick, children }) {
@@ -149,11 +151,26 @@ function StockRow({ product, size, isApproved, tradePrice, onSelect }) {
     const href = tyreHref(product, size);
     const shareTitle = `${product.name} ${size.size}`;
     const select = onSelect ? () => onSelect(size) : undefined;
+    const selectRow = (event) => {
+        const control = event.target.closest?.(INTERACTIVE);
+        // The row carries data-card-ignore itself (so the product card leaves it alone); only controls inside it count.
+        if ((control && control !== event.currentTarget) || window.getSelection?.()?.toString()) return;
+        event.preventDefault();
+        select();
+    };
 
     const copyLink = href && <ShareButtons path={href} title={shareTitle} size="xs" iconOnly copyOnly />;
 
     return (
-        <div className={clsx("py-4 md:py-3.5 transition-colors", unavailable && "opacity-50")}>
+        <div
+            onClick={select && selectRow}
+            data-card-ignore={select ? "" : undefined}
+            className={clsx(
+                "py-4 md:py-3.5",
+                select && ["-mx-2 px-2", ROW_HOVER],
+                unavailable && "opacity-50"
+            )}
+        >
             {/* Mobile (< md) */}
             <div className="flex flex-col gap-3 md:hidden">
                 <div className="flex items-center justify-between gap-3">

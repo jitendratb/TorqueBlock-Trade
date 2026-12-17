@@ -12,6 +12,8 @@ import { formatINR } from "@/lib/format";
 import { suggestCatalog } from "@/services/CatalogService";
 import { selectIsApproved, useAuthStore } from "@/store/authStore";
 import { useCatalogStore } from "@/store/catalogStore";
+import { SearchSizeModal } from "./SizeDetailModal";
+import { ROW_HOVER } from "./StockRow";
 
 const MIN_QUERY_LENGTH = 2;
 const NO_ITEMS = [];
@@ -149,7 +151,10 @@ function TyreSizeRows({ items, query, prices, onPick }) {
                     key={item.id}
                     type="button"
                     onClick={() => onPick(item)}
-                    className="w-full text-left px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl text-[13px] sm:text-sm leading-snug text-zinc-100 hover:bg-white/10 active:bg-white/10 flex items-center justify-between gap-2 sm:gap-3 transition-colors"
+                    className={clsx(
+                        "w-full text-left px-2.5 sm:px-3 py-2 sm:py-2.5 text-[13px] sm:text-sm leading-snug text-zinc-100 flex items-center justify-between gap-2 sm:gap-3",
+                        ROW_HOVER
+                    )}
                 >
                     <span className="min-w-0 line-clamp-2 sm:line-clamp-none sm:truncate font-semibold">
                         {item.name} <HighlightedSize size={item.size} query={query} />
@@ -271,6 +276,12 @@ export default function CatalogSearchBox({
         () => new Set(index.flatMap((p) => [tyreHref(p), ...(p.sizes || []).map((s) => tyreHref(p, s))].filter(Boolean))),
         [index]
     );
+    // Size page path -> that size, so picking a size result opens its size card instead of leaving the page.
+    const sizesByPath = useMemo(
+        () => new Map(index.flatMap((p) => (p.sizes || []).map((s) => [tyreHref(p, s), { product: p, size: s }]))),
+        [index]
+    );
+    const [pickedSize, setPickedSize] = useState(null);
 
     const headerPhrases = useMemo(() => {
         const brandPhrases = examples.slice(0, 4).map((b) => `Search "${b}"...`);
@@ -362,6 +373,14 @@ export default function CatalogSearchBox({
         router.push(href);
     };
 
+    // A size opens the same card as a row in "Available Tyre Sizes"; a tyre model opens its page.
+    const openResult = (path) => {
+        const picked = sizesByPath.get(path);
+        if (!picked) return navigateTo(path);
+        setOpen(false);
+        setPickedSize(picked);
+    };
+
     const search = (value) => {
         setOpen(false);
         onNavigate?.();
@@ -391,7 +410,7 @@ export default function CatalogSearchBox({
 
     const pick = (item) => {
         if (item.path && resolvedPaths.has(item.path)) {
-            navigateTo(item.path);
+            openResult(item.path);
             return;
         }
         search(item.query || item.text);
@@ -517,7 +536,7 @@ export default function CatalogSearchBox({
                             query={query}
                             prices={isApproved ? tradePrices : null}
                             onChip={(chip) => search(chip.query)}
-                            onPick={(item) => navigateTo(item.path)}
+                            onPick={(item) => openResult(item.path)}
                             onViewAll={() => search(text)}
                         />
                     ) : (
@@ -548,6 +567,10 @@ export default function CatalogSearchBox({
                         ))
                     )}
                 </div>
+            )}
+
+            {pickedSize && (
+                <SearchSizeModal product={pickedSize.product} size={pickedSize.size} onClose={() => setPickedSize(null)} />
             )}
         </div>
     );
