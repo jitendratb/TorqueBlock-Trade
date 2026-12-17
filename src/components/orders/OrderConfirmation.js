@@ -162,8 +162,8 @@ export default function OrderConfirmation({
                             {items.slice(0, visibleLimit).map((item, idx) => (
                                 <div key={idx} className="flex items-center justify-between gap-3 text-xs text-white">
                                     <span className="min-w-0 truncate text-[11px]">
-                                        {item.productName || item.Name || "Tyre"}{" "}
-                                        {item.size || item.Size ? `(${item.size || item.Size})` : ""}
+                                        {item.productName || item.size || "Tyre"}{" "}
+                                        {item.Name || item.Size ? `(${item.size || item.Size})` : ""}
                                     </span>
                                     <span className="text-[11px] font-bold text-white">
                                         x{item.quantity || 1}

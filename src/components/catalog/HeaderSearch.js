@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { stockHref } from "@/lib/catalog.utils";
+import { openStock } from "@/lib/catalog.utils";
 import CatalogSearchBox from "./CatalogSearchBox";
 
 export default function HeaderSearch({
@@ -24,7 +24,7 @@ export default function HeaderSearch({
             onNavigate={onNavigate}
             onSearch={(query) => {
                 onNavigate?.();
-                router.push(stockHref({ query }));
+                openStock(router, { query });
             }}
             className={className}
         />

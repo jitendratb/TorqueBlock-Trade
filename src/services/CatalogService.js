@@ -65,10 +65,27 @@ class CatalogService {
     });
 
     // Live (uncached) stock check used right before an order is placed.
-    static fetchOutOfStockIds = async () => {
+    // Also finds each line's size hero.title: the stock list lacks it, so it is read from the tyre's family data.
+    static checkOrderLines = async (lines) => {
         const { data } = await api.get("/trade/stock", { silent: true });
-        const sizes = (data?.products || []).flatMap((p) => p.sizes || []);
-        return new Set(sizes.filter((s) => s.availability === "out_of_stock").map((s) => String(s.id)));
+        const lineIds = new Set(lines.map((line) => String(line.id)));
+        const outOfStock = new Set();
+        const identifiers = new Set();
+        for (const product of data?.products || []) {
+            for (const size of product.sizes || []) {
+                if (size.availability === "out_of_stock") outOfStock.add(String(size.id));
+                if (lineIds.has(String(size.id)) && product.identifier) identifiers.add(product.identifier);
+            }
+        }
+
+        const families = await Promise.all([...identifiers].map((identifier) => CatalogService.fetchProductFamily(identifier)));
+        const heroTitles = new Map(
+            families
+                .flatMap((family) => family?.sizesIds || [])
+                .filter((size) => size?.hero?.title)
+                .map((size) => [String(size._id), size.hero.title])
+        );
+        return { outOfStock, heroTitles };
     };
 
     static fetchTradePrices = async () => (await api.get("/trade/prices")).data;
@@ -113,5 +130,5 @@ class CatalogService {
 }
 
 export default CatalogService;
-export const { getStock, fetchTradePrices, fetchOutOfStockIds, suggestCatalog, searchCatalog } = CatalogService;
+export const { getStock, fetchTradePrices, checkOrderLines, suggestCatalog, searchCatalog } = CatalogService;
 export const fetchProductFamily = (identifier) => CatalogService.fetchProductFamily(identifier);

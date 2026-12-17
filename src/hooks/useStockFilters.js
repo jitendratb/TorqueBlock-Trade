@@ -1,56 +1,39 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { create } from "zustand";
-import { EMPTY_FILTERS, readFilters, scrollToStock, stockHref } from "@/lib/catalog.utils";
+import { EMPTY_FILTERS, openStock, readFilters } from "@/lib/catalog.utils";
 
-const useFilterStore = create((set) => ({
-    filters: EMPTY_FILTERS,
-    setFiltersState: (patch) =>
-        set((state) => ({
-            filters: { ...state.filters, ...(typeof patch === "function" ? patch(state.filters) : patch) },
-        })),
-}));
+// `synced` stays false until the first URL sync, so the server render and hydration take the filters from the URL
+// and a /?brand=CEAT link shows CEAT straight away instead of the full list first.
+const useFilterStore = create(() => ({ filters: EMPTY_FILTERS, synced: false }));
 
 export function useStockFilters() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const filters = useFilterStore((s) => s.filters);
-    const setFiltersState = useFilterStore((s) => s.setFiltersState);
+    const urlFilters = useMemo(() => readFilters(searchParams), [searchParams]);
+    const stored = useFilterStore((s) => s.filters);
+    const synced = useFilterStore((s) => s.synced);
 
-    // Sync from URL search params into store on mount and on browser navigation
+    // Sync from the URL on mount and on browser navigation
     useEffect(() => {
-        const fromUrl = readFilters(searchParams);
-        setFiltersState(fromUrl);
-    }, [searchParams, setFiltersState]);
+        useFilterStore.setState({ filters: urlFilters, synced: true });
+    }, [urlFilters]);
 
     const setFilters = useCallback(
         (patch) => {
             const current = useFilterStore.getState().filters;
             const nextFilters = { ...current, ...(typeof patch === "function" ? patch(current) : patch) };
 
-            // 1. Immediately update client state so UI re-renders instantly (0ms)
-            setFiltersState(nextFilters);
-
-            // 2. Update the browser URL without full-page reloads
-            if (typeof window !== "undefined") {
-                const currentPath = window.location.pathname;
-                const href = stockHref(nextFilters, currentPath);
-                const target = new URL(href, window.location.origin);
-
-                if (target.pathname !== window.location.pathname) {
-                    router.push(href);
-                } else {
-                    router.replace(href, { scroll: false });
-                }
-            }
-            scrollToStock();
+            // Update client state first so the list re-renders instantly, then the URL.
+            useFilterStore.setState({ filters: nextFilters, synced: true });
+            openStock(router, nextFilters);
         },
-        [router, setFiltersState]
+        [router]
     );
 
-    return [filters, setFilters];
+    return [synced ? stored : urlFilters, setFilters];
 }
 
 export default useStockFilters;

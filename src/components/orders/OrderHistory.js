@@ -190,12 +190,10 @@ export default function OrderHistory() {
                     title="No Orders Found"
                     description={searchQuery ? "Try searching with a different term." : "You have not placed any orders matching this filter."}
                     actionText="Check Stock"
-                    href="/#stock"
+                    href="/stock"
                     secondaryAction={
                         searchQuery && (
-                            <Button variant="ghost" size="sm" onClick={() => setSearchQuery("")}>
-                                Clear Search
-                            </Button>
+                            <Button variant="ghost" size="sm" onClick={() => setSearchQuery("")}>Clear Search</Button>
                         )
                     }
                 />

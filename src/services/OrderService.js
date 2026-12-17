@@ -1,12 +1,9 @@
 import { api } from "@/api";
 import { ONLINE_PAYMENT } from "@/lib/orders";
 
-// Logged-in user's orders live on /user-orders; /orders is a separate router without these endpoints.
 const ORDERS_BASE = "/user-orders";
 
-// Trade order placement, Razorpay payment verification and order history.
 class OrderService {
-    // Lines from a custom order link carry its token; the backend then charges the staff price for them.
     static createOrder = ({ paymentMethod = ONLINE_PAYMENT, addressId, branchId, lines = [] }) =>
         api.post(`${ORDERS_BASE}/create`, {
             paymentMethod,
@@ -15,6 +12,8 @@ class OrderService {
             customOrderToken: lines.find((line) => line.customOrderToken)?.customOrderToken,
             items: lines.map((line) => ({
                 [line.isTube ? "tubeId" : "productId"]: line.id,
+                productName: line.productName || undefined,
+                Name: line.Name || line.productName || undefined,
                 quantity: line.quantity,
                 size: line.size,
                 image: line.image || line.images?.[0] || undefined,

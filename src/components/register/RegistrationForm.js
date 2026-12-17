@@ -99,12 +99,8 @@ export default function RegistrationForm() {
                             Speed Up via WhatsApp
                         </Button>
                     )}
-                    <Button href="/#stock" variant="outline">
-                        Browse Stock
-                    </Button>
-                    <Button onClick={openLogin} variant="ghost">
-                        Trade Login
-                    </Button>
+                    <Button href="/stock" variant="outline"> Browse Stock </Button>
+                    <Button onClick={openLogin} variant="ghost"> Trade Login </Button>
                 </div>
             </div>
         );

@@ -29,7 +29,7 @@ export default function MobileTabBar() {
 
     const links = [
         { label: "Home", href: "/", Icon: FiHome },
-        { label: "Search", href: "/search", Icon: FiSearch },
+        { label: "Search", href: "/stock", Icon: FiSearch },
     ];
     const guardedTabs = [
         { label: "Orders", path: "/orders", Icon: FiFileText },

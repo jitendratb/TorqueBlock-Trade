@@ -66,15 +66,9 @@ function StatusPanel({ profile }) {
                         Message Us on WhatsApp
                     </Button>
                 )}
-                <Button href="/#stock" variant="outline">
-                    Check Stock
-                </Button>
-                <Button href="/orders" variant="outline">
-                    My Orders
-                </Button>
-                <Button href="/account" variant="ghost" icon={<FiEdit2 />}>
-                    Edit Profile
-                </Button>
+                <Button href="/stock" variant="outline"> Check Stock </Button>
+                <Button href="/orders" variant="outline"> My Orders </Button>
+                <Button href="/account" variant="ghost" icon={<FiEdit2 />}> Edit Profile </Button>
             </div>
         </div>
     );

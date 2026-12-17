@@ -1,17 +1,16 @@
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { GoogleReviews, StockHero, StockList } from "@/components/catalog";
 import { getSettings } from "@/constants/site";
-import { readFilters, stockHref, toSearchIndex } from "@/lib/catalog.utils";
+import { toSearchIndex } from "@/lib/catalog.utils";
 import { getHeroImages } from "@/lib/heroImages";
 import { getStock } from "@/services/CatalogService";
 import { getGoogleReviews } from "@/services/ReviewService";
 
-export default async function HomePage({ searchParams }) {
-    const filters = readFilters(new URLSearchParams(await searchParams));
-    if (filters.query || filters.brand || filters.category) redirect(stockHref(filters));
+// Search and brand filters (/?brand=CEAT) are views of this page, not pages of their own.
+export const metadata = { alternates: { canonical: "/" } };
 
+export default async function HomePage() {
     await connection();
     const [stock, googleReviews] = await Promise.all([getStock(), getGoogleReviews()]);
     const settings = getSettings();

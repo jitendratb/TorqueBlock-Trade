@@ -12,7 +12,8 @@ export const readFilters = (searchParams) => {
 // Brand names for search placeholders; brands may be plain strings or { name } objects.
 export const brandNames = (brands = []) => brands.map((b) => (typeof b === "string" ? b : b?.name)).filter(Boolean);
 
-export const stockHref = (filters = {}, currentPath = "/search") => {
+// Search, brand and category results are the home page's stock list: /?brand=CEAT#stock.
+export const stockHref = (filters = {}) => {
     const params = new URLSearchParams();
     const query = String(filters.query ?? "").trim();
     const brand = String(filters.brand ?? "").trim();
@@ -23,11 +24,18 @@ export const stockHref = (filters = {}, currentPath = "/search") => {
     if (category) params.set("category", category);
 
     const qs = params.toString();
-    if (qs) return `/search?${qs}`;
-    return currentPath === "/" ? "/#stock" : "/search";
+    return `/${qs ? `?${qs}` : ""}#stock`;
 };
 
 export const scrollToStock = () => document.getElementById("stock")?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+// Shows the stock list for `filters`. On the home page only the address bar changes, so filtering needs no server round trip.
+export const openStock = (router, filters) => {
+    const href = stockHref(filters);
+    if (window.location.pathname !== "/") return router.push(href);
+    window.history.replaceState(null, "", href);
+    scrollToStock();
+};
 
 // Same slugs as www.torqueblock.com (backend services/search/normalizer.js sizeSlug):
 // /tyres/ceat-sportrad and /tyres/ceat-sportrad/110-70-zr17.
@@ -46,14 +54,17 @@ export const findSize = (product, slug) => product?.sizes?.find((s) => sizeSlug(
 // Sizes typed with or without spaces/dashes match: "110/70r17", "110/70 R17", "90/90-21".
 const compact = (text) => text.replace(/[\s-]/g, "");
 
+// Brand and category names from a link match in any case: ?brand=Michelin finds MICHELIN.
+export const sameName = (a, b) => String(a || "").toLowerCase() === String(b || "").toLowerCase();
+
 // matchedIds: size ids the smart search returned for the query (bike models, typos, size formats);
 // a size shows when it matches the typed words or the smart search picked it.
 export function filterProducts(products, { query, brand, category }, matchedIds = null) {
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
 
     return products.reduce((result, product) => {
-        if (brand && product.brand?.name !== brand) return result;
-        if (category && product.category?.name !== category) return result;
+        if (brand && !sameName(product.brand?.name, brand)) return result;
+        if (category && !sameName(product.category?.name, category)) return result;
 
         const productText = `${product.name} ${product.brand?.name || ""} ${product.category?.name || ""}`.toLowerCase();
         const sizes = words.length
@@ -82,7 +93,7 @@ export const toSearchIndex = (products = []) =>
 
 const normalize = (text) => String(text || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
-// The tyre page a search lands on: an exact tyre name, or the only tyre (and size) that matches. null -> /search.
+// The tyre page a search lands on: an exact tyre name, or the only tyre (and size) that matches. null -> the home stock list.
 export function findSearchTarget(index, query) {
     const typed = normalize(query);
     if (!typed) return null;

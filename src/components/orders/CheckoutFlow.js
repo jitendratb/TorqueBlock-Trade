@@ -44,7 +44,7 @@ export default function CheckoutFlow({ checkout, onClose }) {
                         Browse live trade stock and add tyre sizes for your business order.
                     </p>
                 </div>
-                <Button href="/#stock" variant="subtle" size="md" onClick={onClose}>
+                <Button href="/stock" variant="subtle" size="md" onClick={onClose}>
                     Browse Tyre Stock
                 </Button>
             </div>

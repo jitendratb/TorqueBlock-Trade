@@ -6,7 +6,6 @@ export { default as HeroSearch } from "./HeroSearch";
 export { default as ProductCard } from "./ProductCard";
 export { default as ProductDetail } from "./ProductDetail";
 export { default as StockBadge, STOCK_BADGES, getAvailabilityLevel } from "./StockBadge";
-export { default as SearchHero } from "./SearchHero";
 export { default as SizeDetailModal } from "./SizeDetailModal";
 export { default as SizeSpecs, findFamilySize } from "./SizeSpecs";
 export { default as StockHero } from "./StockHero";

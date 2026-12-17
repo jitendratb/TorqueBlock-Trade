@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useUiStore } from "@/store/uiStore";
 import { useAuthStore } from "@/store/authStore";
 import { ensureBranchAddress, ensureTradeAddress } from "@/services/AddressService";
-import { fetchOutOfStockIds } from "@/services/CatalogService";
+import { checkOrderLines } from "@/services/CatalogService";
 import { createOrder, verifyOrderPayment } from "@/services/OrderService";
 import { formatOrderId } from "@/lib/format";
 import { CREDIT_PAYMENT, ONLINE_PAYMENT, isCreditPayment } from "@/lib/orders";
@@ -50,7 +50,7 @@ export function usePlaceOrder() {
 
             try {
                 // The saved cart can be older than the stock, and the order API does not check it.
-                const outOfStock = await fetchOutOfStockIds().catch(() => new Set());
+                const { outOfStock, heroTitles } = await checkOrderLines(lines).catch(() => ({ outOfStock: new Set(), heroTitles: new Map() }));
                 const unavailable = lines.filter((line) => outOfStock.has(String(line.id)));
                 if (unavailable.length) {
                     const names = unavailable.map((line) => [line.productName, line.size].filter(Boolean).join(" ")).join(", ");
@@ -69,7 +69,11 @@ export function usePlaceOrder() {
                     paymentMethod: isCredit ? CREDIT_PAYMENT : ONLINE_PAYMENT,
                     addressId: address.id,
                     branchId,
-                    lines,
+                    // productName and Name carry the size's hero.title, also for older cart lines and custom order lines.
+                    lines: lines.map((line) => {
+                        const title = heroTitles.get(String(line.id));
+                        return title ? { ...line, productName: title, Name: title } : line;
+                    }),
                 });
                 const orderData = res.data;
 
@@ -131,7 +135,6 @@ export function usePlaceOrder() {
                                     ...orderData,
                                     ...confirmedData,
                                     _id: confirmedData?._id || orderData?._id,
-                                    // Razorpay has taken the money, so the order counts as placed even if capture is still settling.
                                     confirmed: true,
                                     paymentId: response.razorpay_payment_id,
                                     paidAmount: confirmedData?.paidAmount || orderData?.paidAmount || razorpayOrder.amount / 100,

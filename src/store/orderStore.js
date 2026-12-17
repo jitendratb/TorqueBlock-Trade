@@ -19,6 +19,8 @@ export const useOrderListStore = create(
                 }),
             setQuantity: (id, quantity) => set((state) => ({ items: state.items.map((i) => (i.id === id ? { ...i, quantity: Math.max(1, quantity) } : i)) })),
             remove: (id) => set((state) => ({ items: state.items.filter((i) => i.id !== id) })),
+            // Sets both name fields of a cart line to the size's hero.title.
+            rename: (id, name) => set((state) => ({ items: state.items.map((i) => (i.id === id ? { ...i, productName: name, Name: name } : i)) })),
             clear: () => set({ items: [] }),
             // A custom order link replaces the cart, so the dealer pays exactly the order Torque Block prepared.
             addCustomOrder: (lines) => set({ items: lines }),
@@ -33,10 +35,11 @@ export const useOrderListStore = create(
 
 export const selectUnits = (state) => state.items.reduce((sum, i) => sum + i.quantity, 0);
 
-// Snapshot of a stock row for the order list / order request.
 export const toLine = (product, size, quantity) => ({
     id: size.id,
-    productName: product.name,
+    // The size's hero.title. /trade/stock does not send it, so the family name stands in until useCartLine renames the line.
+    productName: size.hero?.title || product.name,
+    Name: size.hero?.title || product.name,
     brandId: product.brand?.id || null,
     brandName: product.brand?.name || "",
     image: size.images?.[0] || product.image || product.images?.[0] || "",

@@ -316,7 +316,7 @@ export default function TyresByCategory({ stock }) {
                     title="No Tyres Available"
                     description="No tyres are currently listed in the trade catalogue."
                     actionText="Go to Search"
-                    href="/search"
+                    href="/stock"
                 />
             )}
         </div>

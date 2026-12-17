@@ -29,8 +29,8 @@ const PORTAL_NAV = [
 
 const TRADE_SERVICES = [
     { title: "Tyres by Category", path: "/tyres", Icon: FiLayers },
-    { title: "Live Stock & Inventory", path: "/search", Icon: FiPackage },
-    { title: "Tyre Size & Fitment Search", path: "/search", Icon: FiSearch },
+    { title: "Live Stock & Inventory", path: "/stock", Icon: FiPackage },
+    { title: "Tyre Size & Fitment Search", path: "/stock", Icon: FiSearch },
     { title: "Trade Credit & Invoicing", path: "/account", requireAuth: true, Icon: FiCreditCard },
     { title: "Order Tracking", path: "/orders", requireAuth: true, Icon: FiTruck },
 ];
